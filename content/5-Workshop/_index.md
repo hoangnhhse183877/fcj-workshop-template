@@ -1,31 +1,28 @@
 ---
 title: "Workshop"
-date: 2024-01-01
+date: 2026-11-29
 weight: 5
 chapter: false
 pre: " <b> 5. </b> "
 ---
-{{% notice warning %}}
-⚠️ **Note:** The information below is for reference purposes only. Please **do not copy verbatim** for your report, including this warning.
-{{% /notice %}}
 
-# Secure Hybrid Access to S3 using VPC Endpoints
+# Deploying BrandTracker on AWS Cloud (2-AZ VPC, ECS Fargate, RDS SQL Server, S3, Amazon Bedrock & OIDC CI/CD)
 
-#### Overview
+> **Source and scope of contribution:** This is the shared BrandTracker workshop of the StartUp team (FCAJ - FPT - Season 4), included in this individual report from the [team workshop](https://huyplay.github.io/fcaj-workshop/vi/5-workshop/) and its [documentation source](https://github.com/huyplay/fcaj-workshop/tree/main/content/5-Workshop). Deployment instructions, test results and evidence are shared team results, not a claim that I individually implemented the entire infrastructure. My individual AI-focused work is described in the [Worklog](../1-worklog/).
 
-**AWS PrivateLink** provides private connectivity to AWS services from VPCs and your on-premises networks, without exposing your traffic to the Public Internet.
 
-In this lab, you will learn how to create, configure, and test VPC endpoints that enable your workloads to reach AWS services without traversing the Public Internet.
+This technical workshop documents the complete end-to-end engineering workflow to containerize, provision via **AWS CloudFormation**, deploy on **Amazon ECS Fargate** (Web, Worker + ONNX INT8 Sentiment Sidecar, and Crawl Primary/Backup), integrate **Amazon RDS for SQL Server**, **Amazon S3**, **Amazon EFS**, and **Amazon Bedrock**, monitor via **CloudWatch / SNS / AWS Budgets / CloudTrail**, and automate zero-downtime releases through **GitHub Actions OIDC** for **BrandTracker** in AWS Singapore (`ap-southeast-1`).
 
-You will create two types of endpoints to access Amazon S3: a Gateway VPC endpoint, and an Interface VPC endpoint. These two types of VPC endpoints offer different benefits depending on if you are accessing Amazon S3 from the cloud or your on-premises location
-+ **Gateway** - Create a gateway endpoint to send traffic to Amazon S3 or DynamoDB using private IP addresses.You route traffic from your VPC to the gateway endpoint using route tables.
-+ **Interface** - Create an interface endpoint to send traffic to endpoint services that use a Network Load Balancer to distribute traffic. Traffic destined for the endpoint service is resolved using DNS.
+### Workshop Contents (7 FCAJ Sections)
 
-#### Content
-
-1. [Workshop overview](5.1-Workshop-overview)
-2. [Prerequiste](5.2-Prerequiste/)
-3. [Access S3 from VPC](5.3-S3-vpc/)
-4. [Access S3 from On-premises](5.4-S3-onprem/)
-5. [VPC Endpoint Policies (Bonus)](5.5-Policy/)
-6. [Clean up](5.6-Cleanup/)
+1. **[5.1. Workshop Overview](5.1-overview/)** — Real-world problem statement, technical objectives, scope across 15 AWS services, and **BrandTracker** components.
+2. **[5.2. Prerequisites](5.2-prerequisite/)** — AWS account (`ap-southeast-1`), DNS/Cloudflare (`zill.vn`), local CLI & container toolchain (AWS CLI v2, Docker Desktop, .NET 10, Python, `cfn-lint`), least-privilege IAM permissions, and Amazon Bedrock / SES enablement.
+3. **[5.3. Detailed Architecture & Data Flow](5.3-architecture/)** — 2-AZ VPC networking (`10.20.0.0/16`), security boundaries (Security Groups, KMS, Secrets Manager, EFS), multi-gateway ingestion → 5-layer Pre-AI filter cascade (local ONNX INT8, 0 paid tokens) → Amazon Bedrock Converse → Native CRM, plus CI/CD and backup/DR flows.
+4. **[5.4. Step-by-Step Implementation Lab Guide](5.4-implementation/)**
+   - **[5.4.1. ACM SSL Certificate, Bedrock/SES & 4 Amazon ECR Images](5.4-implementation/5.4.1-ecr-acm-bedrock/)**
+   - **[5.4.2. cfn-lint Validation & 2-AZ CloudFormation Stack Deployment](5.4-implementation/5.4.2-cloudformation-stack/)**
+   - **[5.4.3. SQL Server Migration (`--migrate`), Bootstrap Admin & ECS Scale-Up](5.4-implementation/5.4.3-migration-bootstrap/)**
+   - **[5.4.4. Cloudflare DNS/Proxy, Admin Cloud Hub (`/admin/cloud`) & GitHub OIDC](5.4-implementation/5.4.4-dns-adminhub-cicd/)**
+5. **[5.5. Testing & Validation](5.5-testing-validation/)** — Verifying ALB Target Health, `/health/ready`, CloudWatch Logs & Alarms, SNS & AWS Budgets, Bedrock Live Probe, 5-Layer Simulator, and automated test suites (.NET/SQL, Node UI, Python Evaluation, ECS Rollout).
+6. **[5.6. Resource Clean-Up](5.6-cleanup/)** — Ordered teardown sequence to avoid dependency locks or orphaned bills (scaling ECS to 0, emptying S3 buckets, deleting the CloudFormation stack and retained RDS/EFS/KMS resources, removing ECR repos, DNS records, and ACM certificates).
+7. **[5.7. Live Product Demo & Evidence](5.7-demo-evidence/)** — Inventory of deployed staging resources (`brandtracker-staging`), verified ALB/ECS readiness outputs, repository links, demo links, and production UI/Admin screenshots.
