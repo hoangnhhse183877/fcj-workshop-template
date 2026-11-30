@@ -8,7 +8,7 @@ pre: " <b> 4. </b> "
 
 Phần này tổng hợp các sự kiện em đã tham gia, cùng những kiến thức và kinh nghiệm tích lũy được.
 
-### [Event 1 – AWS Cloud & AI Day Vietnam 2026 – Watch Party](4.1-Event1/)
+### [Event 1 – AWS Cloud & AI Day Vietnam 2026 – Watch Party](4.1-event1/)
 
 **Tên sự kiện:** AWS Cloud & AI Day Vietnam 2026 – Watch Party
 
@@ -24,11 +24,11 @@ Phần này tổng hợp các sự kiện em đã tham gia, cùng những kiến
 
 **Website chính thức:** [AWS Cloud and AI Day](https://aws.amazon.com/vi/events/cloud-day-hanoi/)
 
-[Xem bài thu hoạch Event 1](4.1-Event1/)
+[Xem bài thu hoạch Event 1](4.1-event1/)
 
 ---
 
-### [Event 2 – Fireside Chat with Dr. Werner](4.2-Event2/)
+### [Event 2 – Fireside Chat with Dr. Werner](4.2-event2/)
 
 **Tên sự kiện:** Fireside Chat with Dr. Werner
 
@@ -44,11 +44,11 @@ Phần này tổng hợp các sự kiện em đã tham gia, cùng những kiến
 
 **Trang sự kiện:** [Fireside Chat with Dr. Werner](https://luma.com/j4y481jz)
 
-[Xem bài thu hoạch Event 2](4.2-Event2/)
+[Xem bài thu hoạch Event 2](4.2-event2/)
 
 ---
 
-### [Event 3 – AWS Student Community Day Vietnam 2026](4.3-Event3/)
+### [Event 3 – AWS Student Community Day Vietnam 2026](4.3-event3/)
 
 **Tên sự kiện:** AWS Student Community Day Vietnam 2026
 
@@ -64,4 +64,4 @@ Phần này tổng hợp các sự kiện em đã tham gia, cùng những kiến
 
 **Trang sự kiện:** [AWS Student Community Day Vietnam 2026](https://www.meetup.com/aws-sbg-at-hcmc-univ-of-foreign-languages-and-info-tech/events/317238332/)
 
-[Xem bài thu hoạch Event 3](4.3-Event3/)
+[Xem bài thu hoạch Event 3](4.3-event3/)
