@@ -20,7 +20,8 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v4
         with:
-          submodules: recursive
+          # The theme is vendored; public is generated during the build.
+          submodules: false
 
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@v3
