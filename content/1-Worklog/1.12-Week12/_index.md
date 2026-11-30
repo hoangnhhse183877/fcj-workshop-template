@@ -27,7 +27,7 @@ pre: " <b> 1.12. </b> "
 
 ### Link Access Review (November 30, 2026)
 
-The student confirmed that the [BrandTracker website](https://brandtracker.zill.vn/) and all three original Facebook posts ([Blog 1](https://www.facebook.com/groups/awsstudygroupfcj/posts/2350947399003552/), [Blog 2](https://www.facebook.com/groups/awsstudygroupfcj/posts/2351052395659719/), [Blog 3](https://www.facebook.com/groups/awsstudygroupfcj/posts/2347637312667894)) were accessible in their browser. Access to the health-check endpoint and project repository has not yet been confirmed by the student; the repository API returned HTTP 404 during the review. This is not a guarantee of access for every evaluator. The report's rendered Hugo website and final submission remain pending.
+The student confirmed that the [BrandTracker website](https://brandtracker.zill.vn/) and all three original Facebook posts ([Blog 1](https://www.facebook.com/groups/awsstudygroupfcj/posts/2350947399003552/), [Blog 2](https://www.facebook.com/groups/awsstudygroupfcj/posts/2351052395659719/), [Blog 3](https://www.facebook.com/groups/awsstudygroupfcj/posts/2347637312667894)) were accessible in their browser. The student also supplied a browser screenshot on November 30 showing the [BrandTracker readiness endpoint](https://brandtracker.zill.vn/health/ready) returning `{"status":"ready"}`. This confirms the observed readiness response at the time of the student's check, not comprehensive service or AI validation. Access to the project repository has not yet been confirmed by the student; the repository API returned HTTP 404 during the review. This is not a guarantee of access for every evaluator. The report's rendered Hugo website and final submission remain pending.
 
 ### Expected Outcomes
 

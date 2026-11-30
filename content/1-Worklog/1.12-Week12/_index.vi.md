@@ -27,7 +27,7 @@ pre: " <b> 1.12. </b> "
 
 ### Kiểm tra truy cập đường dẫn (30/11/2026)
 
-Sinh viên xác nhận mở được [website BrandTracker](https://brandtracker.zill.vn/) và cả ba bài đăng Facebook gốc ([Blog 1](https://www.facebook.com/groups/awsstudygroupfcj/posts/2350947399003552/), [Blog 2](https://www.facebook.com/groups/awsstudygroupfcj/posts/2351052395659719/), [Blog 3](https://www.facebook.com/groups/awsstudygroupfcj/posts/2347637312667894)) trên trình duyệt. Sinh viên chưa xác nhận truy cập endpoint kiểm tra sức khỏe và repository mã nguồn dự án; GitHub API trả HTTP 404 đối với repository trong lần rà soát. Kết quả này không bảo đảm mọi người chấm đều có quyền truy cập. Việc kiểm tra giao diện Hugo thực tế và nộp báo cáo vẫn chưa hoàn tất.
+Sinh viên xác nhận mở được [website BrandTracker](https://brandtracker.zill.vn/) và cả ba bài đăng Facebook gốc ([Blog 1](https://www.facebook.com/groups/awsstudygroupfcj/posts/2350947399003552/), [Blog 2](https://www.facebook.com/groups/awsstudygroupfcj/posts/2351052395659719/), [Blog 3](https://www.facebook.com/groups/awsstudygroupfcj/posts/2347637312667894)) trên trình duyệt. Sinh viên cũng cung cấp ảnh chụp trình duyệt ngày 30/11 cho thấy [endpoint kiểm tra trạng thái sẵn sàng BrandTracker](https://brandtracker.zill.vn/health/ready) trả về `{"status":"ready"}`. Kết quả xác nhận phản hồi trạng thái sẵn sàng tại thời điểm sinh viên kiểm tra, không phải kiểm thử toàn diện các dịch vụ hay chức năng AI. Sinh viên chưa xác nhận quyền truy cập repository mã nguồn dự án; GitHub API trả HTTP 404 đối với repository trong lần rà soát. Kết quả này không bảo đảm mọi người chấm đều có quyền truy cập. Việc kiểm tra giao diện Hugo thực tế và nộp báo cáo vẫn chưa hoàn tất.
 
 ### Kết quả dự kiến
 
