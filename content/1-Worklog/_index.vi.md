@@ -36,4 +36,4 @@ Các mục ngày 28–30/11 được cập nhật ngày 30/11 dựa trên lịch
 
 **Tuần 11:** [Đánh giá, kiểm thử và tối ưu hệ thống AI](1.11-week11/) — 23/11/2026 – 29/11/2026
 
-**Tuần 12:** [Tổng kết và nộp báo cáo thực tập](1.12-week12/) — 30/11/2026 (Đang thực hiện)
+**Tuần 12:** [Tổng kết và nộp báo cáo thực tập](1.12-week12/) — 30/11/2026

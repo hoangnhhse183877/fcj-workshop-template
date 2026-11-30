@@ -36,4 +36,4 @@ The November 28–30 entries were updated on November 30 using the report reposi
 
 **Week 11:** [AI Evaluation, Testing and Optimization](1.11-week11/) — 2026-11-23 – 2026-11-29
 
-**Week 12:** [Internship Review and Report Submission](1.12-week12/) — 2026-11-30 (In progress)
+**Week 12:** [Internship Review and Report Submission](1.12-week12/) — 2026-11-30
