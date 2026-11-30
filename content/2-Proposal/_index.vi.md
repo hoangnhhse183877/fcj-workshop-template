@@ -1,108 +1,186 @@
 ---
 title: "Bản đề xuất"
-date: 2024-01-01
+date: 2026-11-27
 weight: 2
 chapter: false
 pre: " <b> 2. </b> "
 ---
-{{% notice warning %}}
-⚠️ **Lưu ý:** Các thông tin dưới đây chỉ nhằm mục đích tham khảo, vui lòng **không sao chép nguyên văn** cho bài báo cáo của bạn kể cả warning này.
-{{% /notice %}}
 
-Tại phần này, bạn cần tóm tắt các nội dung trong workshop mà bạn **dự tính** sẽ làm.
+# BrandTracker
+## Nền tảng Theo dõi, Phân tích Bằng chứng Mạng xã hội và Quản lý Cải thiện Thương hiệu trên AWS
 
-# IoT Weather Platform for Lab Research  
-## Giải pháp AWS Serverless hợp nhất cho giám sát thời tiết thời gian thực  
+> **Nguồn và phạm vi đóng góp:** Đây là bản đề xuất chung của nhóm StartUp (FCAJ - FPT - Season 4) cho dự án BrandTracker, được đưa vào báo cáo cá nhân từ [Proposal của nhóm](https://huyplay.github.io/fcaj-workshop/vi/2-proposal/) và [mã nguồn tài liệu](https://github.com/huyplay/fcaj-workshop/tree/main/content/2-Proposal). Kiến trúc, lộ trình, ngân sách và kết quả kỹ thuật dưới đây thuộc phạm vi dự án chung. Vai trò của em là AI; công việc cá nhân được trình bày trong [Worklog](../1-worklog/). Lộ trình nhóm kéo dài đến ngày kết thúc thực tập chính thức (14/12/2026). Báo cáo cá nhân này chỉ ghi nhận công việc đến hạn nộp ngày 30/11/2026; các công việc từ 01/12 đến 14/12 nằm ngoài phạm vi báo cáo hiện tại và sẽ được bổ sung nếu có yêu cầu cập nhật sau. Các mốc tương lai không phải xác nhận công việc cá nhân đã hoàn thành. Số liệu chi phí là dự toán trong đề xuất nhóm, không phải hóa đơn AWS thực tế; kết quả kiểm thử và triển khai là kết quả do nhóm báo cáo.
 
-### 1. Tóm tắt điều hành  
-IoT Weather Platform được thiết kế dành cho nhóm *ITea Lab* tại TP. Hồ Chí Minh nhằm nâng cao khả năng thu thập và phân tích dữ liệu thời tiết. Nền tảng hỗ trợ tối đa 5 trạm thời tiết, có khả năng mở rộng lên 10–15 trạm, sử dụng thiết bị biên Raspberry Pi kết hợp cảm biến ESP32 để truyền dữ liệu qua MQTT. Nền tảng tận dụng các dịch vụ AWS Serverless để cung cấp giám sát thời gian thực, phân tích dự đoán và tiết kiệm chi phí, với quyền truy cập giới hạn cho 5 thành viên phòng lab thông qua Amazon Cognito.  
+### 1. Tóm tắt điều hành
 
-### 2. Tuyên bố vấn đề  
-*Vấn đề hiện tại*  
-Các trạm thời tiết hiện tại yêu cầu thu thập dữ liệu thủ công, khó quản lý khi có nhiều trạm. Không có hệ thống tập trung cho dữ liệu hoặc phân tích thời gian thực, và các nền tảng bên thứ ba thường tốn kém và quá phức tạp.  
+**BrandTracker** là nền tảng hỗ trợ doanh nghiệp B2C tại Việt Nam (bán lẻ, F&B, dịch vụ công nghệ) và các thương hiệu cá nhân theo dõi, phân tích và cải thiện chất lượng sản phẩm/dịch vụ từ các cuộc hội thoại công khai trên **5 mạng xã hội phổ biến**: **Facebook, TikTok, Reddit, Threads và YouTube**. Dự án do nhóm **StartUp** thực hiện trong kỳ thực tập OJT tại **First Cloud AI Journey (FCAJ)** (14/09/2026 – 14/12/2026) gồm 3 thành viên: **Trương Đan Huy** (Leader / Full-stack – Cloud, Backend, DevOps, Data), **Vương Quốc Khánh** (Frontend) và **Nguyễn Hữu Huy Hoàng** (AI).
 
-*Giải pháp*  
-Nền tảng sử dụng AWS IoT Core để tiếp nhận dữ liệu MQTT, AWS Lambda và API Gateway để xử lý, Amazon S3 để lưu trữ (bao gồm data lake), và AWS Glue Crawlers cùng các tác vụ ETL để trích xuất, chuyển đổi, tải dữ liệu từ S3 data lake sang một S3 bucket khác để phân tích. AWS Amplify với Next.js cung cấp giao diện web, và Amazon Cognito đảm bảo quyền truy cập an toàn. Tương tự như Thingsboard và CoreIoT, người dùng có thể đăng ký thiết bị mới và quản lý kết nối, nhưng nền tảng này hoạt động ở quy mô nhỏ hơn và phục vụ mục đích sử dụng nội bộ. Các tính năng chính bao gồm bảng điều khiển thời gian thực, phân tích xu hướng và chi phí vận hành thấp.  
+Thay vì dừng lại ở thống kê cảm xúc bề nổi, hệ thống áp dụng chuỗi xử lý nhiều tầng (**thu thập có kiểm soát → lọc nhiễu & gán nhãn bằng chứng → sàng lọc trên đồ thị 2D/3D → phân tích AI kèm dẫn chứng gốc & phản chứng → chuyển hóa trực tiếp sang CRM theo dõi vấn đề – hành động – kết quả**). Kiến trúc triển khai mục tiêu sử dụng **AWS Cloud (region Singapore `ap-southeast-1`)** theo mô hình container hóa trên **Amazon ECS Fargate**, **Amazon RDS**, **Amazon S3**, **Amazon Bedrock** cùng lớp bảo mật **CloudFront + WAF + IAM + Secrets Manager + CloudFormation**, cho phép khởi chạy giai đoạn pilot tối ưu chi phí và sẵn sàng mở rộng lên mô hình chịu lỗi 2 Availability Zones (Multi-AZ).
 
-*Lợi ích và hoàn vốn đầu tư (ROI)*  
-Giải pháp tạo nền tảng cơ bản để các thành viên phòng lab phát triển một nền tảng IoT lớn hơn, đồng thời cung cấp nguồn dữ liệu cho những người nghiên cứu AI phục vụ huấn luyện mô hình hoặc phân tích. Nền tảng giảm bớt báo cáo thủ công cho từng trạm thông qua hệ thống tập trung, đơn giản hóa quản lý và bảo trì, đồng thời cải thiện độ tin cậy dữ liệu. Chi phí hàng tháng ước tính 0,66 USD (theo AWS Pricing Calculator), tổng cộng 7,92 USD cho 12 tháng. Tất cả thiết bị IoT đã được trang bị từ hệ thống trạm thời tiết hiện tại, không phát sinh chi phí phát triển thêm. Thời gian hoàn vốn 6–12 tháng nhờ tiết kiệm đáng kể thời gian thao tác thủ công.  
+### 2. Tuyên bố vấn đề
 
-### 3. Kiến trúc giải pháp  
-Nền tảng áp dụng kiến trúc AWS Serverless để quản lý dữ liệu từ 5 trạm dựa trên Raspberry Pi, có thể mở rộng lên 15 trạm. Dữ liệu được tiếp nhận qua AWS IoT Core, lưu trữ trong S3 data lake và xử lý bởi AWS Glue Crawlers và ETL jobs để chuyển đổi và tải vào một S3 bucket khác cho mục đích phân tích. Lambda và API Gateway xử lý bổ sung, trong khi Amplify với Next.js cung cấp bảng điều khiển được bảo mật bởi Cognito.  
+*Vấn đề hiện tại*
 
-![IoT Weather Station Architecture](/images/2-Proposal/edge_architecture.jpeg)
+- **Dữ liệu phản hồi phân mảnh & thủ công:** Ý kiến khách hàng về lỗi sản phẩm, dịch vụ hay trải nghiệm thương hiệu nằm rải rác trên Facebook, TikTok, Reddit, Threads và YouTube. Đội ngũ vận hành phải đọc, chụp màn hình và tổng hợp thủ công bằng bảng tính, rất tốn thời gian và dễ bỏ sót tín hiệu quan trọng.
+- **Nhiễu ngôn ngữ & mất ngữ cảnh:** Bình luận mạng xã hội tại Việt Nam chứa nhiều spam, quảng cáo, teencode và các câu trả lời ngắn (*"mình cũng bị y hệt"*, *"đã thử nhưng không được"*). Nếu tách rời khỏi bài gốc hoặc bình luận cha, AI rất dễ hiểu sai hoặc đánh rơi ngữ cảnh.
+- **Đứt gãy giữa lắng nghe và hành động:** Nhiều công cụ Social Listening truyền thống chi phí cao, chủ yếu trả biểu đồ đếm lượt nhắc chung chung mà khó đối chiếu nguyên văn trích dẫn gốc, đồng thời không gắn liền với quy trình giao việc, xử lý và đo lường kết quả cải thiện nội bộ.
+- **Rủi ro ảo giác (hallucination) và bùng nổ chi phí AI:** Đẩy trực tiếp toàn bộ bình luận thô vào mô hình ngôn ngữ lớn gây tốn token, dễ bị thao túng prompt (prompt injection) từ nội dung người dùng và dễ tạo ra kết luận không có căn cứ.
 
-![IoT Weather Platform Architecture](/images/2-Proposal/platform_architecture.jpeg)
+*Giải pháp*
 
-*Dịch vụ AWS sử dụng*  
-- *AWS IoT Core*: Tiếp nhận dữ liệu MQTT từ 5 trạm, mở rộng lên 15.  
-- *AWS Lambda*: Xử lý dữ liệu và kích hoạt Glue jobs (2 hàm).  
-- *Amazon API Gateway*: Giao tiếp với ứng dụng web.  
-- *Amazon S3*: Lưu trữ dữ liệu thô (data lake) và dữ liệu đã xử lý (2 bucket).  
-- *AWS Glue*: Crawlers lập chỉ mục dữ liệu, ETL jobs chuyển đổi và tải dữ liệu.  
-- *AWS Amplify*: Lưu trữ giao diện web Next.js.  
-- *Amazon Cognito*: Quản lý quyền truy cập cho người dùng phòng lab.  
+**BrandTracker** giải quyết trọn vẹn bài toán bằng một kiến trúc thống nhất theo nguyên tắc **Evidence-First (lấy bằng chứng làm trung tâm)**:
 
-*Thiết kế thành phần*  
-- *Thiết bị biên*: Raspberry Pi thu thập và lọc dữ liệu cảm biến, gửi tới IoT Core.  
-- *Tiếp nhận dữ liệu*: AWS IoT Core nhận tin nhắn MQTT từ thiết bị biên.  
-- *Lưu trữ dữ liệu*: Dữ liệu thô lưu trong S3 data lake; dữ liệu đã xử lý lưu ở một S3 bucket khác.  
-- *Xử lý dữ liệu*: AWS Glue Crawlers lập chỉ mục dữ liệu; ETL jobs chuyển đổi để phân tích.  
-- *Giao diện web*: AWS Amplify lưu trữ ứng dụng Next.js cho bảng điều khiển và phân tích thời gian thực.  
-- *Quản lý người dùng*: Amazon Cognito giới hạn 5 tài khoản hoạt động.  
+1. **Thu thập đa nền tảng có kiểm soát:** Tích hợp adapter native cho 5 mạng xã hội kết hợp cổng dự phòng (**Agent Reach v1.6.1** và **Public Crawl** không cần cookie/key), có quản lý hạn mức (`request budget`), `checkpoint/resume`, `SourceGovernor` cooldown trên SQL Server và cơ chế **Fenced Crawl Recovery**.
+2. **Định danh thương hiệu & Lọc nhiễu đa tầng:** Quản lý hồ sơ nhận diện thương hiệu (`Brand Identity` gồm tên chuẩn, alias, từ khóa loại trừ tên trùng) cùng chính sách chấm điểm chất lượng bình luận theo phiên bản (`Comment Quality Policy`) để phân tuyến spam, bình luận ngắn cần ngữ cảnh cha và ứng viên có tín hiệu vấn đề.
+3. **Sàng lọc bằng chứng trực quan (Evidence Data Lab 2D/3D):** Cho phép người vận hành khám phá cây hội thoại bằng đồ thị **2D / WebGL 3D**, ghim trích dẫn gốc (`EvidenceSpan`), gán nhãn duyệt và khóa snapshot bằng chứng trước khi gửi sang AI.
+4. **Phân tích AI có kiểm chứng trên Amazon Bedrock:** Kết hợp tìm kiếm lai (**Lexical Full-Text + Vector**), trích xuất có cấu trúc và bắt buộc đối chiếu trích dẫn gốc bằng mã nguồn (`approved anchor citations`), tách bạch rõ *quan sát (`observation`)*, *phản chứng (`counterEvidence`)*, *giải pháp đề xuất (`hypothesis`)* và *bước kiểm chứng (`validationStep`)*.
+5. **Tích hợp Native CRM & Phân quyền Workspace:** Nối trực tiếp 1–20 phản hồi đã duyệt sang **Brand → Case (Vấn đề) → Action (Hành động) → Resolution (Kết quả)** có lưu vết nguồn gốc (`source lineage`), chống ghi trùng (UUID idempotency) và cô lập quyền truy cập theo **Workspace (C01 / C02)**.
 
-### 4. Triển khai kỹ thuật  
-*Các giai đoạn triển khai*  
-Dự án gồm 2 phần — thiết lập trạm thời tiết biên và xây dựng nền tảng thời tiết — mỗi phần trải qua 4 giai đoạn:  
-1. *Nghiên cứu và vẽ kiến trúc*: Nghiên cứu Raspberry Pi với cảm biến ESP32 và thiết kế kiến trúc AWS Serverless (1 tháng trước kỳ thực tập).  
-2. *Tính toán chi phí và kiểm tra tính khả thi*: Sử dụng AWS Pricing Calculator để ước tính và điều chỉnh (Tháng 1).  
-3. *Điều chỉnh kiến trúc để tối ưu chi phí/giải pháp*: Tinh chỉnh (ví dụ tối ưu Lambda với Next.js) để đảm bảo hiệu quả (Tháng 2).  
-4. *Phát triển, kiểm thử, triển khai*: Lập trình Raspberry Pi, AWS services với CDK/SDK và ứng dụng Next.js, sau đó kiểm thử và đưa vào vận hành (Tháng 2–3).  
+*Lợi ích và hoàn vốn đầu tư (ROI)*
 
-*Yêu cầu kỹ thuật*  
-- *Trạm thời tiết biên*: Cảm biến (nhiệt độ, độ ẩm, lượng mưa, tốc độ gió), vi điều khiển ESP32, Raspberry Pi làm thiết bị biên. Raspberry Pi chạy Raspbian, sử dụng Docker để lọc dữ liệu và gửi 1 MB/ngày/trạm qua MQTT qua Wi-Fi.  
-- *Nền tảng thời tiết*: Kiến thức thực tế về AWS Amplify (lưu trữ Next.js), Lambda (giảm thiểu do Next.js xử lý), AWS Glue (ETL), S3 (2 bucket), IoT Core (gateway và rules), và Cognito (5 người dùng). Sử dụng AWS CDK/SDK để lập trình (ví dụ IoT Core rules tới S3). Next.js giúp giảm tải Lambda cho ứng dụng web fullstack.  
+- **Tăng tốc độ và độ tin cậy phân tích:** Rút ngắn thời gian tổng hợp hàng trăm bình luận từ nhiều giờ xuống vài phút với đầy đủ đường dẫn gốc, ngữ cảnh cha/con và ý kiến phản biện để ban lãnh đạo ra quyết định chính xác.
+- **Tối ưu chi phí vận hành nhờ kiến trúc phân tầng:** Cơ chế lọc nhiều tầng + tái sử dụng kết quả AI (`ResearchReuse`) + phân tầng mô hình Bedrock giúp kiểm soát ngân sách AI ở mức ước tính **~52,20 USD/tháng** cho 100 lượt phân tích/ngày (3.000 lượt/tháng).
+- **Khả năng triển khai linh hoạt và thương mại hóa rõ ràng:** Hạ tầng pilot tại `ap-southeast-1` có chi phí cơ sở **276,30 USD/tháng** (~328,50 USD/tháng gồm AI phân tầng) — tiết kiệm đáng kể so với chi phí nhân sự tổng hợp thủ công hoặc thuê công cụ Social Listening enterprise. Nền tảng đã tích hợp sẵn khung quản trị gói dịch vụ trả trước 30 ngày (*Explorer 149.000đ*, *Founder 399.000đ*, *Research Pro 999.000đ*) để kiểm chứng hiệu quả đơn vị kinh tế (unit economics) ở giai đoạn pilot.
 
-### 5. Lộ trình & Mốc triển khai  
-- *Trước thực tập (Tháng 0)*: 1 tháng lên kế hoạch và đánh giá trạm cũ.  
-- *Thực tập (Tháng 1–3)*:  
-    - Tháng 1: Học AWS và nâng cấp phần cứng.  
-    - Tháng 2: Thiết kế và điều chỉnh kiến trúc.  
-    - Tháng 3: Triển khai, kiểm thử, đưa vào sử dụng.  
-- *Sau triển khai*: Nghiên cứu thêm trong vòng 1 năm.  
+### 3. Kiến trúc giải pháp
 
-### 6. Ước tính ngân sách  
-Có thể xem chi phí trên [AWS Pricing Calculator](https://calculator.aws/#/estimate?id=621f38b12a1ef026842ba2ddfe46ff936ed4ab01)  
-Hoặc tải [tệp ước tính ngân sách](../attachments/budget_estimation.pdf).  
+Hệ thống được thiết kế theo mô hình **Modular Monolith** (ASP.NET Core 10 + EF Core + SQL Server + Hangfire) đóng gói thành cụm container Linux trên **Amazon ECS Fargate** gồm dịch vụ **`web` (`:8080`)**, **`worker` (+ sidecar ONNX `:5192`)** và cặp cổng **`crawl-primary` / `crawl-backup` (`:8091`)** trải đều trong VPC riêng tư, kết nối tới **Amazon RDS for SQL Server** làm nguồn dữ liệu chuẩn (`system of record`), **Amazon S3** (private bucket) cho ảnh/file bài viết và báo cáo xuất, cùng **Amazon Bedrock** cho xử lý AI bảo chứng nguồn gốc.
 
-*Chi phí hạ tầng*  
-- AWS Lambda: 0,00 USD/tháng (1.000 request, 512 MB lưu trữ).  
-- S3 Standard: 0,15 USD/tháng (6 GB, 2.100 request, 1 GB quét).  
-- Truyền dữ liệu: 0,02 USD/tháng (1 GB vào, 1 GB ra).  
-- AWS Amplify: 0,35 USD/tháng (256 MB, request 500 ms).  
-- Amazon API Gateway: 0,01 USD/tháng (2.000 request).  
-- AWS Glue ETL Jobs: 0,02 USD/tháng (2 DPU).  
-- AWS Glue Crawlers: 0,07 USD/tháng (1 crawler).  
-- MQTT (IoT Core): 0,08 USD/tháng (5 thiết bị, 45.000 tin nhắn).  
+![Kiến trúc triển khai AWS 2 AZ của BrandTracker](/images/2-Proposal/brandtracker-aws-architecture.png)
 
-*Tổng*: 0,7 USD/tháng, 8,40 USD/12 tháng  
-- *Phần cứng*: 265 USD một lần (Raspberry Pi 5 và cảm biến).  
+![Luồng runtime, phễu lọc Pre-AI 5 tầng và pipeline bằng chứng BrandTracker](/images/2-Proposal/brandtracker-data-evidence-pipeline.png)
 
-### 7. Đánh giá rủi ro  
-*Ma trận rủi ro*  
-- Mất mạng: Ảnh hưởng trung bình, xác suất trung bình.  
-- Hỏng cảm biến: Ảnh hưởng cao, xác suất thấp.  
-- Vượt ngân sách: Ảnh hưởng trung bình, xác suất thấp.  
+*Giải thích luồng runtime & dữ liệu 8 bước trên sơ đồ thứ hai:*
 
-*Chiến lược giảm thiểu*  
-- Mạng: Lưu trữ cục bộ trên Raspberry Pi với Docker.  
-- Cảm biến: Kiểm tra định kỳ, dự phòng linh kiện.  
-- Chi phí: Cảnh báo ngân sách AWS, tối ưu dịch vụ.  
+1. **Bước 1 (`BrandTracker Web UI → ECS Web :8080`):** Người dùng tương tác qua HTTP/API có cookie xác thực, CSRF token, kiểm tra quota và phân quyền sở hữu Workspace (`C01/C02`).
+2. **Bước 2 (`ECS Web → ECS Worker`):** Yêu cầu thu thập/phân tích được đẩy vào hàng đợi Hangfire SQL để container **ECS Worker** (5 cron jobs định kỳ) xử lý bất đồng bộ.
+3. **Bước 3 (`ECS Worker → Crawl Router / Cloud Map → Crawl Gateways`):** `CrawlGatewayRouter` ưu tiên adapter native, tự động failover qua **AWS Cloud Map** tới **Crawl Primary / Backup (`:8091`)** và kết nối mạng xã hội qua NAT Gateway.
+4. **Bước 4 (`Layers 1–2 Filter → Layer 3 Semantic Dedupe → Layer 4 ONNX Sidecar :5192`):** Dữ liệu thô đi qua **5 tầng lọc Pre-AI (`0 token` trả phí)** gồm lọc spam/nhiễu và loại trừ tên trùng (Layers 1–2), khử trùng ngữ nghĩa `cosine >= 0.93` (Layer 3), và chấm cảm xúc song ngữ + 11 mẫu vấn đề ABSA trên **ONNX INT8 sidecar `127.0.0.1:5192`** (Layer 4).
+5. **Bước 5 (`Layer 4 → Layer 5 Amazon Bedrock`):** Chỉ các cụm phản hồi chất lượng cao mới được gửi lên **Amazon Bedrock** (**Converse API + Bedrock Guardrails + Titan Embeddings V2**) để trích xuất và tổng hợp.
+6. **Bước 6 (`Bedrock ↔ Evidence Lab 2D/3D`):** Người duyệt kiểm tra trích dẫn trên đồ thị **Evidence Lab (2D/3D)**, ghim `EvidenceSpan` và code backend đối chiếu ngược về đúng `ContentVersion` gốc.
+7. **Bước 7 (`Evidence Lab → Native Kanban CRM`):** Đẩy **1-Click** sang **Native Kanban CRM** (*Case → Action → Resolution*).
+8. **Bước 8 (`Persistence & Media`):** Mọi nội dung chuẩn, chỉ số AI và bảng CRM ghi bền vào **RDS SQL Server** (`Canonical Content`, `Derived Store`, `CRM Tables`), còn ảnh/snapshot lưu trên **Amazon S3** riêng tư.
 
-*Kế hoạch dự phòng*  
-- Quay lại thu thập thủ công nếu AWS gặp sự cố.  
-- Sử dụng CloudFormation để khôi phục cấu hình liên quan đến chi phí.  
+*Dịch vụ AWS sử dụng*
 
-### 8. Kết quả kỳ vọng  
-*Cải tiến kỹ thuật*: Dữ liệu và phân tích thời gian thực thay thế quy trình thủ công. Có thể mở rộng tới 10–15 trạm.  
-*Giá trị dài hạn*: Nền tảng dữ liệu 1 năm cho nghiên cứu AI, có thể tái sử dụng cho các dự án tương lai.
+- **Amazon Route 53 / Cloudflare DNS & AWS Certificate Manager (ACM):** Định tuyến tên miền (`brandtracker.zill.vn`) và quản lý chứng chỉ TLS/HTTPS (CloudFront dùng chứng chỉ `us-east-1`, ALB dùng chứng chỉ regional `ap-southeast-1`).
+- **Amazon CloudFront & AWS WAFv2:** Phân phối nội dung tĩnh tốc độ cao, bảo vệ lớp biên khỏi tấn công web phổ biến, đồng thời chuyển tiếp an toàn API/session cookie/CSRF (không cache `/api` và `/admin`).
+- **Application Load Balancer (ALB):** Tiếp nhận lưu lượng HTTPS ở Public Subnets (2 AZ), kiểm tra sức khỏe `/health/ready` và điều phối tới ECS Fargate tasks qua target type IP.
+- **Amazon VPC, NAT Gateway & VPC Endpoints:** Cách ly hoàn toàn ứng dụng và database trong Private/DB Subnets trải 2 AZ, dùng **S3 Gateway Endpoint** và **Bedrock Runtime Interface Endpoint (PrivateLink)** giữ lưu lượng AWS nội bộ, còn NAT Gateway phục vụ kết nối outbound tới các nền tảng mạng xã hội.
+- **Amazon ECS (Fargate), Amazon ECR & AWS Cloud Map:** Lưu trữ 4 OCI images (`web`, `worker`, `sentiment`, `crawl-gateway`) theo SHA-256 digest bất biến trên ECR, chạy các dịch vụ Web, Worker (+ sidecar ONNX `:5192`) và cặp Crawl Gateway (Primary/Backup `:8091`) không cần quản trị EC2, đồng thời phân giải DNS nội bộ `brandtracker.internal` qua AWS Cloud Map.
+- **Amazon RDS for SQL Server (Multi-AZ) & Amazon EFS:** RDS lưu trữ tập trung hội thoại chuẩn hóa, quyền workspace, CRM, retrieval trace và Hangfire queue với automated backups/PITR. Regional EFS Access Point (UID/GID 1654) chia sẻ Data Protection keyring đồng bộ giữa các API/Worker replica.
+- **Amazon S3:** Lưu trữ riêng tư (Block Public Access) cho ảnh/tệp đính kèm bài viết, payload nén, snapshot báo cáo và log kiểm toán.
+- **Amazon Bedrock:** Cung cấp tầng suy luận LLM (**Converse API**, **Bedrock Guardrails** và **Amazon Titan Embeddings V2**) với phân tầng model để trích xuất vấn đề, kiểm tra trích dẫn và tổng hợp khuyến nghị.
+- **AWS IAM, Secrets Manager, KMS & CloudTrail:** Tách bạch execution role, task role (dùng ECS Container Credentials tạm thời), migration principal và GitHub Actions OIDC deploy role, mã hóa 4 secret tập trung qua KMS CMK, đồng thời ghi vết kiểm toán toàn bộ control plane.
+- **Amazon CloudWatch, Amazon SNS, AWS Budgets & CloudFormation:** Thu gom log/metrics/alarm, gửi cảnh báo vận hành qua SNS, theo dõi ngân sách qua Budgets và quản trị toàn bộ hạ tầng bằng Infrastructure as Code (`infra/aws/cloudformation-commercial.yaml`).
+
+*Thiết kế thành phần*
+
+- **Giao diện Web & Quản trị (Presentation Layer):** Ứng dụng 5 phân hệ hợp nhất (*Thương hiệu → Theo dõi & thu thập → Phản hồi → Phân tích → Vấn đề & hành động*), **Evidence Data Lab 2D/WebGL 3D**, **Native Kanban CRM** và **Admin Service Hub** (React 19 + Twenty UI 2.56.0 + màn hình giám sát 15 dịch vụ AWS).
+- **Tầng Điều phối & Bảo mật API (`ECS Web :8080` / `TopProblem.Api`):** Xác thực session/cookie, bảo vệ CSRF, kiểm soát hạn mức quota, idempotency key và phân quyền **Workspace C01/C02**.
+- **Tầng Thu thập & Dự phòng (`ECS Worker` + `CrawlGatewayRouter` + `Crawl Primary/Backup :8091`):** Hàng đợi nền Hangfire SQL (5 cron schedules) kết hợp adapter native và cặp cổng HTTP dự phòng phân giải qua **AWS Cloud Map**, bảo vệ bằng `CrawlExecutionLease`, `SourceGovernor` cooldown và `Fenced Crawl Recovery`.
+- **Tầng Lọc Pre-AI 5 Lớp & Sidecar ONNX (`Layers 1–4`):** Chạy tuần tự **SignalFilter & Brand Exclusions (L1–L2)** → **Semantic Deduplication `cosine >= 0.93` (L3)** → **Local ONNX INT8 Sentiment Sidecar `127.0.0.1:5192`** chấm cảm xúc 2 cực và **11 mẫu vấn đề ABSA** (L4) giúp cắt nhiễu ở mức `0 token` trả phí.
+- **Tầng Phân tích AI có Bằng chứng (`Layer 5 · Amazon Bedrock`):** Gọi **Bedrock Converse API + Guardrails + Titan Embeddings V2**, trích xuất theo JSON schema, đối chiếu ngược từng `EvidenceSpan` về `ContentVersion` trong SQL Server và ghi `Provider Call Journal`.
+- **Tầng Lưu trữ & CRM Native (`RDS SQL Server` + `Amazon S3` + `CrmService`):** SQL Server lưu 3 nhóm dữ liệu chuẩn (`Canonical Content`, `Derived Store`, `CRM Tables`), còn S3 quản lý media/snapshots. Luồng CRM kiểm soát vòng đời *Case → Action → Resolution* và tự ẩn trích dẫn nếu nguồn gốc bị sửa/xóa/thu hồi quyền.
+
+### 4. Triển khai kỹ thuật
+
+*Các giai đoạn triển khai*
+
+Dự án được triển khai bài bản qua 4 giai đoạn xuyên suốt kỳ OJT 12 tuần:
+
+1. **Giai đoạn 1 — Nghiên cứu học thuật, chốt kiến trúc & dựng MVP (Tuần 1–4):** Học nền tảng AWS (IAM, VPC, EC2, S3, RDS, Docker/ECS), tham chiếu GummySearch & 5 bài báo nghiên cứu (CHI 2026, ACL Findings 2026, ACM TOIS 2026...), chốt **10 ADR** và dựng hoàn chỉnh MVP crawler 5 mạng xã hội, xử lý tiếng Việt/teencode, chỉ mục ngữ nghĩa (307/307 nội dung) kèm bộ đo Recall/nDCG.
+2. **Giai đoạn 2 — Mở rộng tính năng doanh nghiệp, CRM Native & Data Lab 3D (Tuần 5–8):** Xây dựng Topic Follow, AI Reuse, bộ đánh giá chất lượng tiếng Việt (62 Python tests), tái cấu trúc thương hiệu **BrandTracker**, triển khai **CRM Native**, **Brand Identity + Collection Snapshot**, phân quyền **Workspace C01/C02a/C02b**, **Evidence Data Lab 2D/WebGL 3D** và **Source Governor** (đạt 792 .NET/SQL tests).
+3. **Giai đoạn 3 — Hoàn thiện vận hành, kiến trúc AWS 2 AZ & luồng CRM Intake (Tuần 9–10):** Di chuyển Admin sang React 19 + Twenty UI 2.56, triển khai **Fenced Crawl Recovery**, **Comment Quality Scoring**, tích hợp **Agent Reach v1.6.1** & **Public Crawl**, khép kín luồng **Reviewed Feedback → CRM Intake** (961 tests), thiết kế bộ sơ đồ AWS 2 AZ, kiến trúc SQL/S3 và dự toán chi phí AWS + Amazon Bedrock.
+4. **Giai đoạn 4 — Thương mại hóa, AWS IaC/CI-CD, ONNX Sidecar & Deploy Staging (Tuần 11–12):** Hoàn thiện gói nâng cấp thương mại (`feat/commercial-v1`), bổ sung **Local ONNX INT8 Sentiment Sidecar (`127.0.0.1:5192`) + 11 mẫu vấn đề ABSA**, **AWS CloudFormation** (đạt 0 lỗi `cfn-lint` cho `ap-southeast-1`), script rollout/rollback ECS Fargate (`scripts/ecs_rollout.py`) đẩy 4 ECR images, triển khai live thành công stack `brandtracker-staging` (4/4 ECS services + RDS SQL + EFS + ACM `ISSUED` + Bedrock Converse/Guardrails), đạt **974/974 .NET/SQL Release tests (0 skip)** và hoàn thiện tài liệu Workshop triển khai.
+
+*Yêu cầu kỹ thuật*
+
+- **Backend & Database:** .NET SDK 10, ASP.NET Core Minimal API, Entity Framework Core (43 migrations, 75 bảng), SQL Server 2019/2022 (hoặc RDS SQL Server + chứng chỉ `global-bundle.pem`), Hangfire SQL storage.
+- **Frontend & UI Testing:** HTML/CSS/Vanilla JS, D3/ECharts/WebGL 3D (Evidence Lab), React 19 + TypeScript + `twenty-ui` 2.56 + esbuild (Admin Dashboard & 15-service AWS Service Hub), Playwright Chromium (42 Node UI tests).
+- **AI, Search & Crawler:** Phễu Pre-AI 5 tầng (`SignalFilter`, `Identity Exclusions`, `Cosine >= 0.93 Dedupe`, **Local ONNX INT8 Sidecar `:5192`**, **Amazon Bedrock Converse + Guardrails + Titan Embeddings V2**), bộ đánh giá Python (62 tests), adapter đa nền tảng & cụm Crawl Gateway (`crawl-primary` / `crawl-backup` `:8091`).
+- **Cloud & DevOps:** 4 Dockerfile multi-stage (`web`, `worker`, `sentiment`, `crawl-gateway`), AWS CloudFormation (`cfn-lint`), GitHub Actions + OIDC, script triển khai ECS Fargate pin digest bất biến & chạy migration `--migrate` tách biệt, AWS SDK Container Credentials.
+
+### 5. Lộ trình & Mốc triển khai
+
+- **Tháng 1 (Tuần 1–4 · 14/09 – 09/10/2026):**
+  - Học nền tảng AWS, thành lập nhóm **StartUp** (3 thành viên), tham dự 3 sự kiện AWS/FCAJ (Buildrathon Kickoff 26/09, AWS Cloud & AI Day 29/09, Fireside Chat Dr. Werner Vogels 02/10).
+  - Rà soát nghiên cứu, chốt 10 ADR, khởi tạo repo (`03/10`) và hoàn thành MVP thu thập 5 mạng xã hội + tìm kiếm ngữ nghĩa + CI cơ bản.
+- **Tháng 2 (Tuần 5–8 · 12/10 – 08/11/2026):**
+  - Hoàn thiện Topic Follow, bộ Evaluation tiếng Việt, tham dự Meetup FCAJ Bitexco (24/10).
+  - Tái cấu trúc **BrandTracker**, bàn giao CRM Native, Brand Identity, Workspace Isolation (C01/C02), Evidence Data Lab 2D/3D và Source Governor (792 .NET/SQL tests pass).
+- **Tháng 3 (Tuần 9–12 · 09/11 – 30/11/2026, mốc chốt báo cáo hiện tại):**
+  - Hoàn thành Admin Twenty UI (React 19), Crawl Recovery, tham dự Workshop Strands Agents & Bedrock AgentCore (14/11).
+  - Tích hợp Agent Reach/Public Crawl, khép kín luồng Reviewed Feedback → CRM (961 tests), hoàn thiện sơ đồ AWS 2 AZ + dự toán Bedrock/S3, sửa dứt điểm lỗi P0/P1 CloudFormation (`cfn-lint` 0 lỗi), tách `ECS Web`/`ECS Worker` + sidecar ONNX INT8 (`:5192`), triển khai staging thực tế `brandtracker-staging` (`4/4` ECS services, ACM `ISSUED`), đạt **974/974 tests** (27/11) và chuẩn bị Workshop/báo cáo cuối kỳ OJT (chưa nộp báo cáo).
+- **Sau kỳ thực tập (Giai đoạn mở rộng dự kiến):**
+  - Nghiệm thu vận hành tải thực tế AWS staging (`STG-01`), diễn tập phục hồi thảm họa (`DR-01`), đánh giá mù chất lượng AI trên bộ nhãn chuẩn tiếng Việt (`AI-01`), mở rộng sang **RDS PostgreSQL Multi-AZ** để tối ưu ~70% chi phí hạ tầng và tích hợp **Amazon Bedrock AgentCore** cho tác vụ điều tra thương hiệu tự động.
+
+### 6. Ước tính ngân sách
+
+Dự toán được lập từ đơn giá chính thức **AWS Price List tại region Singapore (`ap-southeast-1`)** cho **720 giờ/tháng**, giả định mức tải pilot **100 lượt tìm kiếm + 100 lượt phân tích AI/ngày** (On-Demand, chưa trừ Free Tier/credits, nguồn đối chiếu chi tiết tại `docs/operations/aws-pilot-cost-2026-11-17.json`).
+
+*So sánh chi phí hạ tầng AWS theo 3 kịch bản (USD/tháng, chưa tính AI)*
+
+| Hạng mục (`ap-southeast-1`, 720h/tháng) | Kịch bản 1: Pilot Express (Single-AZ) | Kịch bản 2: Production HA (SQL Std Multi-AZ) | Kịch bản 3: Tối ưu dài hạn (PostgreSQL Multi-AZ)* |
+| --- | ---: | ---: | ---: |
+| **ECS Fargate API** (1 vCPU / 4 GiB · 1 / 2 / 2 tasks) | 52,33 | 104,66 | 104,66 |
+| **ECS Fargate Crawl Gateway** (0,25 vCPU / 0,5 GiB · 1 / 2 / 2 tasks) | 11,09 | 22,18 | 22,18 |
+| **Amazon RDS DB Instance** (`db.t3.medium` Express / `db.m6i.large` Multi-AZ / `db.t4g.medium` PG Multi-AZ) | 74,88 | 1.530,72 | 146,16 |
+| **RDS Storage** (50 GiB gp3) | 6,90 | 13,80 | 15,00 |
+| **ALB + LCU allowance + Public IPv4** | 31,10 | 31,10 | 31,10 |
+| **NAT Gateway + EIP + Data allowance** (1 / 2 / 2 AZ) | 50,00 | 100,00 | 100,00 |
+| **VPC Interface Endpoints** (0 / 10 / 10 endpoint-AZ) | 0,00 | 93,60 | 93,60 |
+| **Dịch vụ phụ & lưu lượng thấp** (CloudFront, WAF, Route 53, ECR, S3, EFS, CloudWatch, Secrets/KMS, Backup) | 50,00 | 65,00 | 65,00 |
+| **Tổng hạ tầng / tháng** | **276,30 USD** | **1.961,06 USD** | **577,70 USD** |
+| **Bình quân hạ tầng / ngày** | **9,21 USD** | **65,37 USD** | **19,26 USD** |
+
+*\*Kịch bản 3 là phương án tối ưu dài hạn sau khi migrate EF Core/Hangfire từ SQL Server sang PostgreSQL, giúp giảm ~70% chi phí hạ tầng so với SQL Server Standard Multi-AZ mà vẫn giữ nguyên kiến trúc HA 2 AZ.*
+
+*Ước tính chi phí AI qua Amazon Bedrock (giả định 100 workflow/ngày × 30 ngày = 90M input + 18M output tokens/tháng)*
+
+| Chiến lược phân tầng Model (Standard Global Cross-Region) | Input / 1M tokens | Output / 1M tokens | Chi phí AI ước tính / tháng |
+| --- | ---: | ---: | ---: |
+| Claude Haiku 5.5 (100% workload) | 0,10 USD | 0,50 USD | 18,00 USD |
+| **Phân tầng khuyến nghị: 90% Haiku 5.5 + 10% Sonnet 5.5** | — | — | **52,20 USD** |
+| Claude Sonnet 5.5 (100% workload) | 2,00 USD | 10,00 USD | 360,00 USD |
+
+*Tổng ngân sách dự kiến cho giai đoạn Pilot*
+
+- **Gói Pilot khởi điểm (Hạ tầng Pilot Express + AI phân tầng Bedrock):** **~328,50 USD/tháng** (dự trù biên dao động **310 – 450 USD/tháng**, tương đương **~3.942 – 5.400 USD/12 tháng**).
+- **Lưu ý minh bạch:** Dự toán chưa bao gồm thuế VAT, phí mua tên miền, gói AWS Support trả phí và chi phí API mạng xã hội trả phí (nếu nâng cấp ngoài nguồn công khai).
+
+### 7. Đánh giá rủi ro
+
+*Ma trận rủi ro*
+
+| Rủi ro | Mức ảnh hưởng | Xác suất |
+| --- | --- | --- |
+| Nền tảng mạng xã hội chặn truy cập (CAPTCHA, 429, yêu cầu đăng nhập) làm giảm độ phủ thu thập | Cao | Cao |
+| Chi phí token AI hoặc hạ tầng Cloud tăng đột biến, chạm trần 10 GB của SQL Server Express | Cao | Trung bình |
+| AI suy diễn sai (hallucination) hoặc bị prompt injection từ bình luận mạng xã hội | Cao | Trung bình |
+| Lỗi triển khai/migration database hoặc rò rỉ quyền dữ liệu giữa các workspace/tài khoản | Cao | Thấp |
+
+*Chiến lược giảm thiểu*
+
+- **Nguồn dữ liệu xã hội:** Áp dụng `SourceGovernor` (cooldown bền vững trên SQL), giới hạn request budget, cơ chế `checkpoint/resume`, chuỗi gateway dự phòng (**Agent Reach** + **Public Crawl**) và báo cáo trung thực trạng thái `Partial` thay vì che giấu thiếu dữ liệu.
+- **Chi phí Cloud & AI:** Bật `AI Result Reuse` tránh gọi lại model khi dữ liệu không đổi, áp dụng phân tầng model Haiku/Sonnet, ghi nhật ký `Provider Call Journal`, đặt cảnh báo **AWS Budgets** & CloudWatch Alarms và lập lộ trình chuyển sang RDS PostgreSQL khi dữ liệu tăng trưởng.
+- **Chất lượng & Bảo mật AI:** Bắt buộc đối chiếu `EvidenceSpan` nguyên văn bằng mã nguồn, giữ bước người duyệt khóa snapshot bằng chứng trên **Evidence Data Lab**, cô lập nội dung mạng xã hội như dữ liệu không tin cậy để chặn prompt injection.
+- **Hạ tầng & Phân quyền:** Kiểm tra tự động 974 .NET/SQL tests & `cfn-lint` 0 lỗi, cô lập chặt quyền theo **Workspace C01/C02**, dùng **ECS Task Role Container Credentials** tạm thời (không hardcode AWS key) và bắt buộc HTTPS + CSRF + mã hóa secret qua **AWS Secrets Manager**.
+
+*Kế hoạch dự phòng*
+
+- **Khi nguồn thu thập tự động bị chặn:** Hệ thống tự động dừng an toàn ở trạng thái `Partial`, bảo toàn dữ liệu đã thu được và cho phép người vận hành nhập thủ công danh sách URL (TXT/Excel) hoặc chạy lại sau khi hết thời gian cooldown.
+- **Khi triển khai hoặc migration gặp sự cố:** Script `scripts/ecs_rollout.py` chạy tác vụ `--migrate` độc lập trước khi cập nhật service. Nếu lỗi sẽ tự động rollback về task definition revision ổn định trước đó.
+- **Khi sự cố dữ liệu nghiêm trọng:** Cô lập traffic ghi, khôi phục RDS từ automated snapshot/PITR kết hợp khôi phục EFS keyring vào database độc lập, đối soát quyền và tính toàn vẹn trước khi chuyển đổi (cutover). Trong giai đoạn pilot, AI và cổng thanh toán mặc định ở trạng thái đóng cho tới khi vượt qua các cổng nghiệm thu staging (`STG-01`, `DR-01`, `AI-01`).
+
+### 8. Kết quả kỳ vọng
+
+*Cải tiến kỹ thuật*
+
+- Xây dựng thành công nền tảng **BrandTracker** hoàn chỉnh từ đầu đến cuối cho 5 mạng xã hội (Facebook, TikTok, Reddit, Threads, YouTube), khép kín vòng nghiệp vụ **Thu thập → Lọc & Gán nhãn → Sàng lọc đồ thị 2D/3D → AI phân tích kèm bằng chứng gốc → Native CRM quản lý vấn đề, hành động và kết quả**.
+- Thiết lập kỷ luật kỹ thuật cao với **974/974 .NET/SQL Release tests đạt (0 skip)**, **42/42 Node UI tests**, **62 Python evaluation tests**, **7 bài test ECS rollout/rollback**, **0 lỗ hổng NuGet/npm** và bộ mã hạ tầng **AWS CloudFormation** sạch lỗi (**0 lỗi `cfn-lint`** cho `ap-southeast-1`).
+
+*Giá trị dài hạn*
+
+- Hình thành kho dữ liệu phản hồi khách hàng chuẩn hóa, có truy vết nguồn gốc phục vụ cải tiến sản phẩm/dịch vụ liên tục cho doanh nghiệp B2C Việt Nam và làm tập dữ liệu nền cho nghiên cứu đánh giá NLP/AI tiếng Việt.
+- Tạo nền tảng kiến trúc AWS hiện đại, dễ mở rộng và tái sử dụng: sẵn sàng nghiệm thu staging, mở rộng sang **Amazon S3 artifact store**, **RDS PostgreSQL Multi-AZ**, **Amazon Bedrock Converse** và tích hợp sâu hơn với **Strands Agents SDK / Bedrock AgentCore** trong lộ trình phát triển tiếp theo của nhóm **StartUp**.

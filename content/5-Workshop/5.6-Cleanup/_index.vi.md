@@ -1,37 +1,94 @@
 ---
-title : "Dọn dẹp tài nguyên"
-date : 2024-01-01
-weight : 6
-chapter : false
-pre : " <b> 5.6. </b> "
+title: "Dọn dẹp tài nguyên"
+date: 2026-11-29
+weight: 6
+chapter: false
+pre: " <b> 5.6. </b> "
 ---
 
-#### Dọn dẹp tài nguyên
+### Lưu ý quan trọng trước khi dọn dẹp
 
-Xin chúc mừng bạn đã hoàn thành xong lab này!
-Trong lab này, bạn đã học về các mô hình kiến trúc để truy cập Amazon S3 mà không sử dụng Public Internet.
+Template `infra/aws/cloudformation-commercial.yaml` đặt chính sách bảo vệ dữ liệu (`DeletionPolicy: Retain` cho **KMS Key**, **EFS FileSystem**, **4 Secrets Manager**, **CloudTrail Bucket** và `DeletionPolicy: Snapshot` cho **RDS SQL Server**). Ngoài ra, CloudFormation không thể tự xóa **S3 Bucket** nếu bucket còn dữ liệu. Vì vậy cần thực hiện đúng trình tự 5 bước dưới đây để dọn sạch hoàn toàn và không phát sinh chi phí ngoài ý muốn.
 
-+ Bằng cách tạo Gateway endpoint, bạn đã cho phép giao tiếp trực tiếp giữa các tài nguyên EC2 và Amazon S3, mà không đi qua Internet Gateway.
-Bằng cách tạo Interface endpoint, bạn đã mở rộng kết nối S3 đến các tài nguyên chạy trên trung tâm dữ liệu trên chỗ của bạn thông qua AWS Site-to-Site VPN hoặc Direct Connect.
+---
 
-#### Dọn dẹp
-1. Điều hướng đến Hosted Zones trên phía trái của bảng điều khiển Route 53. Nhấp vào tên của  s3.us-east-1.amazonaws.com zone. Nhấp vào Delete và xác nhận việc xóa bằng cách nhập từ khóa "delete".
+### Bước 1: Làm rỗng các S3 Bucket (`ArtifactsBucket` & `CloudTrailBucket`)
 
-![hosted zone](/images/5-Workshop/5.6-Cleanup/delete-zone.png)
+```powershell
+$env:AWS_REGION = "ap-southeast-1"
+$STACK_NAME = "brandtracker-staging"
 
-2. Disassociate Route 53 Resolver Rule - myS3Rule from "VPC Onprem" and Delete it. 
+$ARTIFACTS_BUCKET = (aws cloudformation describe-stacks --stack-name $STACK_NAME --region $env:AWS_REGION `
+  --query "Stacks[0].Outputs[?OutputKey=='ArtifactsBucketName'] | [0].OutputValue" --output text).Trim()
 
-![hosted zone](/images/5-Workshop/5.6-Cleanup/vpc.png)
+$TRAIL_BUCKET = (aws cloudformation describe-stack-resources --stack-name $STACK_NAME --region $env:AWS_REGION `
+  --logical-resource-id CloudTrailBucket --query "StackResources[0].PhysicalResourceId" --output text).Trim()
 
-4.Mở console của CloudFormation và xóa hai stack CloudFormation mà bạn đã tạo cho bài thực hành này:
-+ PLOnpremSetup
-+ PLCloudSetup
+if ($ARTIFACTS_BUCKET -and $ARTIFACTS_BUCKET -ne "None") {
+  aws s3 rm "s3://$ARTIFACTS_BUCKET" --recursive --region $env:AWS_REGION
+}
+if ($TRAIL_BUCKET -and $TRAIL_BUCKET -ne "None") {
+  aws s3 rm "s3://$TRAIL_BUCKET" --recursive --region $env:AWS_REGION
+}
+```
 
-![delete stack](/images/5-Workshop/5.6-Cleanup/delete-stack.png)
+---
 
-5. Xóa các S3 bucket
+### Bước 2: Xóa CloudFormation Stack (VPC, ALB, WAF, ECS, NAT Gateway, RDS)
 
-+ Mở bảng điều khiển S3
-+ Chọn bucket chúng ta đã tạo cho lab, nhấp chuột và xác nhận là empty. Nhấp Delete và xác nhận delete.
-+ 
-![delete s3](/images/5-Workshop/5.6-Cleanup/delete-s3.png)
+```powershell
+aws cloudformation delete-stack --stack-name $STACK_NAME --region $env:AWS_REGION
+aws cloudformation wait stack-delete-complete --stack-name $STACK_NAME --region $env:AWS_REGION
+Write-Host "Stack $STACK_NAME đã được xóa hoàn toàn." -ForegroundColor Green
+```
+
+---
+
+### Bước 3: Dọn các Tài nguyên được giữ lại (`Retain / Snapshot`)
+
+Nếu muốn hủy bỏ vĩnh viễn môi trường lab (không giữ bản sao lưu hoặc khóa mã hóa):
+
+1. **Xóa 4 Secrets Manager Secrets** (xóa ngay không chờ kỳ khôi phục):
+   ```powershell
+   foreach ($s in @("app-secrets", "sentiment-secrets", "crawl-gateway-secrets", "origin-verify-secret")) {
+     aws secretsmanager delete-secret --secret-id "/brandtracker/staging/$s" --force-delete-without-recovery --region ap-southeast-1 2>$null
+   }
+   ```
+2. **Xóa Amazon EFS FileSystem (`brandtracker-staging-keys`) & RDS Final Snapshot:**
+   Vào **AWS Console → EFS** xóa filesystem còn lại (sau khi Mount Targets đã bị xóa cùng stack), và vào **RDS → Snapshots** xóa snapshot tự động tạo khi xóa DB.
+3. **Xóa CloudTrail S3 Bucket còn giữ lại** (`$TRAIL_BUCKET`):
+   ```powershell
+   if ($TRAIL_BUCKET -and $TRAIL_BUCKET -ne "None") {
+     aws s3 rb "s3://$TRAIL_BUCKET" --force --region ap-southeast-1
+   }
+   ```
+4. **Lên lịch xóa KMS CMK (`alias/brandtracker-staging`)** (thời gian chờ tối thiểu của AWS là 7 ngày):
+   ```powershell
+   $KEY_ID = (aws kms list-aliases --region ap-southeast-1 --query "Aliases[?AliasName=='alias/brandtracker-staging'].TargetKeyId | [0]" --output text).Trim()
+   if ($KEY_ID -and $KEY_ID -ne "None") {
+     aws kms schedule-key-deletion --key-id $KEY_ID --pending-window-in-days 7 --region ap-southeast-1
+   }
+   ```
+
+---
+
+### Bước 4: Xóa 4 Amazon ECR Repositories
+
+```powershell
+foreach ($repo in @("brandtracker-web", "brandtracker-worker", "brandtracker-sentiment", "brandtracker-crawl-gateway")) {
+  aws ecr delete-repository --repository-name $repo --force --region ap-southeast-1 2>$null
+}
+```
+
+---
+
+### Bước 5: Thu hồi Bản ghi DNS Cloudflare & Chứng chỉ ACM
+
+1. Vào **Cloudflare Dashboard → `zill.vn` → DNS → Records**, xóa bản ghi `CNAME` `brandtracker` và bản ghi `CNAME` xác thực ACM.
+2. Xóa chứng chỉ ACM `brandtracker.zill.vn` nếu không sử dụng lại:
+   ```powershell
+   $CERT_ARN = (aws acm list-certificates --region ap-southeast-1 --query "CertificateSummaryList[?DomainName=='brandtracker.zill.vn'] | [0].CertificateArn" --output text).Trim()
+   if ($CERT_ARN -and $CERT_ARN -ne "None") {
+     aws acm delete-certificate --certificate-arn $CERT_ARN --region ap-southeast-1
+   }
+   ```

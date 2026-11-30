@@ -1,57 +1,39 @@
 ---
 title: "Week 12 Worklog"
-date: 2024-01-01
-weight: 2
+date: 2026-11-30
+publishDate: 2026-11-27
+weight: 12
 chapter: false
 pre: " <b> 1.12. </b> "
 ---
-{{% notice warning %}} 
-⚠️ **Note:** The following information is for reference purposes only. Please **do not copy verbatim** for your own report, including this warning.
-{{% /notice %}}
 
+# Internship Review and Report Submission
 
-### Week 12 Objectives:
+**Period:** 2026-11-30
 
-* Connect and get acquainted with members of First Cloud AI Journey.
-* Understand basic AWS services, how to use the console & CLI.
+**Status:** In progress; final submission has not been completed.
 
-### Tasks to be carried out this week:
-| Day | Task                                                                                                                                                                                                   | Start Date | Completion Date | Reference Material                        |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | --------------- | ----------------------------------------- |
-| 2   | - Get acquainted with FCAJ members <br> - Read and take note of internship unit rules and regulations                                                                                                   | 08/11/2025 | 08/11/2025      |
-| 3   | - Learn about AWS and its types of services <br>&emsp; + Compute <br>&emsp; + Storage <br>&emsp; + Networking <br>&emsp; + Database <br>&emsp; + ... <br>                                              | 08/12/2025 | 08/12/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 4   | - Create AWS Free Tier account <br> - Learn about AWS Console & AWS CLI <br> - **Practice:** <br>&emsp; + Create AWS account <br>&emsp; + Install & configure AWS CLI <br> &emsp; + How to use AWS CLI | 08/13/2025 | 08/13/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 5   | - Learn basic EC2: <br>&emsp; + Instance types <br>&emsp; + AMI <br>&emsp; + EBS <br>&emsp; + ... <br> - SSH connection methods to EC2 <br> - Learn about Elastic IP   <br>                            | 08/14/2025 | 08/15/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 6   | - **Practice:** <br>&emsp; + Launch an EC2 instance <br>&emsp; + Connect via SSH <br>&emsp; + Attach an EBS volume                                                                                     | 08/15/2025 | 08/15/2025      | <https://cloudjourney.awsstudygroup.com/> |
+### Week 12 Objectives
 
+- Finalize the report and summarize knowledge and experience gained during the internship.
 
-### Week 12 Achievements:
+### Weekly Tasks
 
-* Understood what AWS is and mastered the basic service groups: 
-  * Compute
-  * Storage
-  * Networking 
-  * Database
-  * ...
+| Day | Task | Start Date (allocated) | Completion Date (allocated) | Reference Material |
+|---|---|---|---|---|
+| Monday | Synchronize the updated team Workshop, including deployment instructions, test results and 12 new evidence images. | 2026-11-30 | 2026-11-30 (completed) | [Workshop update](https://github.com/hoangnhhse183877/fcj-workshop-template/commit/00bce679becc596bc4bc8657b8dbcfb98d959ada) |
+| Monday | Review the report's bilingual content, dates, personal information, images and links; correct Hugo configuration and navigation at source level. | 2026-11-30 | 2026-11-30 (completed at source level) | [Technical corrections](https://github.com/hoangnhhse183877/fcj-workshop-template/commit/3ca4e7a96a75d51713ebc652493c22a22014635a) |
+| Monday | Finalize and submit the internship report as required. | 2026-11-30 | Pending submission (planned deadline: 2026-11-30) | — |
 
-* Successfully created and configured an AWS Free Tier account.
+### Link Access Review (November 30, 2026)
 
-* Became familiar with the AWS Management Console and learned how to find, access, and use services via the web interface.
+The student confirmed that the [BrandTracker website](https://brandtracker.zill.vn/) and all three original Facebook posts ([Blog 1](https://www.facebook.com/groups/awsstudygroupfcj/posts/2350947399003552/), [Blog 2](https://www.facebook.com/groups/awsstudygroupfcj/posts/2351052395659719/), [Blog 3](https://www.facebook.com/groups/awsstudygroupfcj/posts/2347637312667894)) were accessible in their browser. The student also supplied a browser screenshot on November 30 showing the [BrandTracker readiness endpoint](https://brandtracker.zill.vn/health/ready) returning `{"status":"ready"}`. This confirms the observed readiness response at the time of the student's check, not comprehensive service or AI validation. The student supplied screenshots on November 30 confirming that the [BrandTracker source repository](https://github.com/AwsStartup/brand-tracker) exists, is marked Private, and is accessible from their authorized GitHub session. The earlier HTTP 404 response is consistent with restricted access. Evaluators require permission from the repository owners to view the private source code. Public access has not been established. This is not a guarantee of access for every evaluator. The report's rendered Hugo website and final submission remain pending.
 
-* Installed and configured AWS CLI on the computer, including:
-  * Access Key
-  * Secret Key
-  * Default Region
-  * ...
+### Expected Outcomes
 
-* Used AWS CLI to perform basic operations such as:
+- Finalize the internship report.
+- Summarize AWS, NLP, Machine Learning, RAG and Generative AI knowledge.
+- Reflect on acquired knowledge and skills and future development.
+- Submit the report by the deadline.
 
-  * Check account & configuration information
-  * Retrieve the list of regions
-  * View EC2 service
-  * Create and manage key pairs
-  * Check information about running services
-  * ...
-
-* Acquired the ability to connect between the web interface and CLI to manage AWS resources in parallel.
-* ...
+*Dates are allocated for reporting; research activities do not imply completed production deployment or model acceptance.*

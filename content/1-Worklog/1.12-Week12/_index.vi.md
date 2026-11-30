@@ -1,58 +1,39 @@
 ---
 title: "Worklog Tuần 12"
-date: 2024-01-01
-weight: 2
+date: 2026-11-30
+publishDate: 2026-11-27
+weight: 12
 chapter: false
-pre: " <b> 1.12 </b> "
+pre: " <b> 1.12. </b> "
 ---
-{{% notice warning %}}
-⚠️ **Lưu ý:** Các thông tin dưới đây chỉ nhằm mục đích tham khảo, vui lòng **không sao chép nguyên văn** cho bài báo cáo của bạn kể cả warning này.
-{{% /notice %}}
 
-### Mục tiêu tuần 12:
+# Tổng kết và nộp báo cáo thực tập
 
-* Kết nối, làm quen với các thành viên trong First Cloud AI Journey.
-* Hiểu dịch vụ AWS cơ bản, cách dùng console & CLI.
+**Thời gian:** 30/11/2026
 
-### Các công việc cần triển khai trong tuần này:
-| Thứ | Công việc                                                                                                                                                                                   | Ngày bắt đầu | Ngày hoàn thành | Nguồn tài liệu                            |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | --------------- | ----------------------------------------- |
-| 2   | - Làm quen với các thành viên FCAJ <br> - Đọc và lưu ý các nội quy, quy định tại đơn vị thực tập                                                                                             | 11/08/2025   | 11/08/2025      |
-| 3   | - Tìm hiểu AWS và các loại dịch vụ <br>&emsp; + Compute <br>&emsp; + Storage <br>&emsp; + Networking <br>&emsp; + Database <br>&emsp; + ... <br>                                            | 12/08/2025   | 12/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 4   | - Tạo AWS Free Tier account <br> - Tìm hiểu AWS Console & AWS CLI <br> - **Thực hành:** <br>&emsp; + Tạo AWS account <br>&emsp; + Cài AWS CLI & cấu hình <br> &emsp; + Cách sử dụng AWS CLI | 13/08/2025   | 13/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 5   | - Tìm hiểu EC2 cơ bản: <br>&emsp; + Instance types <br>&emsp; + AMI <br>&emsp; + EBS <br>&emsp; + ... <br> - Các cách remote SSH vào EC2 <br> - Tìm hiểu Elastic IP   <br>                  | 14/08/2025   | 15/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 6   | - **Thực hành:** <br>&emsp; + Tạo EC2 instance <br>&emsp; + Kết nối SSH <br>&emsp; + Gắn EBS volume                                                                                         | 15/08/2025   | 15/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
+**Trạng thái:** Đang thực hiện; chưa hoàn tất việc nộp báo cáo.
 
+### Mục tiêu tuần 12
 
-### Kết quả đạt được tuần 12:
+- Hoàn thiện báo cáo và tổng kết kiến thức, kinh nghiệm tích lũy trong quá trình thực tập.
 
-* Hiểu AWS là gì và nắm được các nhóm dịch vụ cơ bản: 
-  * Compute
-  * Storage
-  * Networking 
-  * Database
-  * ...
+### Các công việc trong tuần
 
-* Đã tạo và cấu hình AWS Free Tier account thành công.
+| Thứ | Công việc | Ngày bắt đầu (phân bổ) | Ngày hoàn thành (phân bổ) | Nguồn tài liệu |
+|---|---|---|---|---|
+| 2 | Đồng bộ Workshop mới của nhóm, gồm hướng dẫn triển khai, kết quả kiểm thử và 12 ảnh minh chứng mới. | 30/11/2026 | 30/11/2026 (đã hoàn thành) | [Cập nhật Workshop](https://github.com/hoangnhhse183877/fcj-workshop-template/commit/00bce679becc596bc4bc8657b8dbcfb98d959ada) |
+| 2 | Rà soát nội dung song ngữ, ngày tháng, thông tin cá nhân, hình ảnh và đường dẫn; sửa cấu hình Hugo và điều hướng ở mức mã nguồn. | 30/11/2026 | 30/11/2026 (đã hoàn thành ở mức mã nguồn) | [Sửa lỗi kỹ thuật](https://github.com/hoangnhhse183877/fcj-workshop-template/commit/3ca4e7a96a75d51713ebc652493c22a22014635a) |
+| 2 | Hoàn thiện và nộp báo cáo thực tập theo yêu cầu. | 30/11/2026 | Chưa nộp (hạn dự kiến: 30/11/2026) | — |
 
-* Làm quen với AWS Management Console và biết cách tìm, truy cập, sử dụng dịch vụ từ giao diện web.
+### Kiểm tra truy cập đường dẫn (30/11/2026)
 
-* Cài đặt và cấu hình AWS CLI trên máy tính bao gồm:
-  * Access Key
-  * Secret Key
-  * Region mặc định
-  * ...
+Sinh viên xác nhận mở được [website BrandTracker](https://brandtracker.zill.vn/) và cả ba bài đăng Facebook gốc ([Blog 1](https://www.facebook.com/groups/awsstudygroupfcj/posts/2350947399003552/), [Blog 2](https://www.facebook.com/groups/awsstudygroupfcj/posts/2351052395659719/), [Blog 3](https://www.facebook.com/groups/awsstudygroupfcj/posts/2347637312667894)) trên trình duyệt. Sinh viên cũng cung cấp ảnh chụp trình duyệt ngày 30/11 cho thấy [endpoint kiểm tra trạng thái sẵn sàng BrandTracker](https://brandtracker.zill.vn/health/ready) trả về `{"status":"ready"}`. Kết quả xác nhận phản hồi trạng thái sẵn sàng tại thời điểm sinh viên kiểm tra, không phải kiểm thử toàn diện các dịch vụ hay chức năng AI. Sinh viên cung cấp ảnh chụp ngày 30/11 xác nhận [repository mã nguồn BrandTracker](https://github.com/AwsStartup/brand-tracker) tồn tại, ở chế độ Private và truy cập được từ phiên GitHub có quyền của sinh viên. Phản hồi HTTP 404 trước đó phù hợp với việc hạn chế quyền truy cập. Người chấm cần được chủ sở hữu repository cấp quyền để xem mã nguồn riêng tư; chưa xác nhận quyền truy cập công khai. Kết quả này không bảo đảm mọi người chấm đều có quyền truy cập. Việc kiểm tra giao diện Hugo thực tế và nộp báo cáo vẫn chưa hoàn tất.
 
-* Sử dụng AWS CLI để thực hiện các thao tác cơ bản như:
+### Kết quả dự kiến
 
-  * Kiểm tra thông tin tài khoản & cấu hình
-  * Lấy danh sách region
-  * Xem dịch vụ EC2
-  * Tạo và quản lý key pair
-  * Kiểm tra thông tin dịch vụ đang chạy
-  * ...
+- Hoàn thiện báo cáo thực tập.
+- Tổng hợp kiến thức AWS, NLP, Machine Learning, RAG và Generative AI.
+- Đánh giá kiến thức, kỹ năng tích lũy và định hướng phát triển.
+- Nộp báo cáo đúng thời hạn.
 
-* Có khả năng kết nối giữa giao diện web và CLI để quản lý tài nguyên AWS song song.
-* ...
-
-
+*Các mốc ngày là phân bổ phục vụ báo cáo; nội dung nghiên cứu không đồng nghĩa với việc đã triển khai hoặc nghiệm thu mô hình production.*
