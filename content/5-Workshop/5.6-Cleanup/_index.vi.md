@@ -92,3 +92,21 @@ foreach ($repo in @("brandtracker-web", "brandtracker-worker", "brandtracker-sen
      aws acm delete-certificate --certificate-arn $CERT_ARN --region ap-southeast-1
    }
    ```
+
+---
+
+### Bước 6: Hậu kiểm Tài nguyên Ẩn Tránh Phát Sinh Chi Phí (EIP & Log Groups)
+
+Kiểm tra lần cuối để đảm bảo không còn **Elastic IP unassociated (`$3,60/tháng`)**, CloudWatch Log Groups hay ngân sách sót lại sau khi xóa stack:
+
+```powershell
+# Kiểm tra Elastic IP còn sót sau khi xóa NAT Gateway
+aws ec2 describe-addresses --region ap-southeast-1 --query "Addresses[*].{PublicIp:PublicIp,AllocationId:AllocationId,AssociationId:AssociationId}" --output table
+
+# Xóa Log Group nếu muốn dọn sạch hoàn toàn lịch sử log
+aws logs delete-log-group --log-group-name "/ecs/brandtracker-staging" --region ap-southeast-1 2>$null
+
+# Kiểm tra các AWS Budgets còn lại
+$ACCOUNT_ID = (aws sts get-caller-identity --query Account --output text).Trim()
+aws budgets describe-budgets --account-id $ACCOUNT_ID --query "Budgets[*].{Name:BudgetName,Limit:BudgetLimit.Amount}" --output table
+```

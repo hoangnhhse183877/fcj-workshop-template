@@ -8,7 +8,7 @@ pre: " <b> 5.4.2. </b> "
 
 ### Bước 1: Kiểm tra tĩnh Template IaC với `cfn-lint`
 
-Trước khi đẩy lên AWS, kiểm tra toàn bộ 1.165 dòng của `infra/aws/cloudformation-commercial.yaml` trên đúng region đích `ap-southeast-1` để đảm bảo **0 lỗi cấu trúc/IAM/resource**:
+Trước khi đẩy lên AWS, kiểm tra toàn bộ 1.172 dòng của `infra/aws/cloudformation-commercial.yaml` trên đúng region đích `ap-southeast-1` để đảm bảo **0 lỗi cấu trúc/IAM/resource**:
 
 ```powershell
 cd D:\AWS\brand-tracker
@@ -67,7 +67,7 @@ aws cloudformation deploy `
     AlertNotificationEmail=$OPS_EMAIL
 ```
 
-> **Lưu ý xác nhận SNS:** Sau khi CloudFormation tạo xong `AlertsTopic`, mở email `$OPS_EMAIL` bấm **Confirm subscription** trong thư **AWS Notifications** để kích hoạt nhận cảnh báo AWS Budgets (80% / 100%) và CloudWatch Alarms (ALB 5xx / UnHealthyHostCount).
+> **Lưu ý xác nhận SNS & Ngân sách thực tế (`$BUDGET_USD`):** Sau khi CloudFormation tạo xong `AlertsTopic`, mở email `$OPS_EMAIL` bấm **Confirm subscription** trong thư **AWS Notifications** để kích hoạt nhận cảnh báo AWS Budgets (80% / 100%) và CloudWatch Alarms (ALB 5xx / UnHealthyHostCount). Lưu ý stack `staging` chạy đủ 4 ECS tasks (`4,5 vCPU / 9 GiB` = `199,65 USD/tháng`) + RDS `db.t3.small` (`48,78 USD/tháng`) + 1 NAT + ALB + WAF sẽ tiêu thụ **~330 USD/tháng (~11 USD/ngày)** nếu bật 24/7 (dù có AWS Free Tier Credit bù phần thực trả), trong khi test theo đợt ngắn hoặc tắt bớt crawl tốn khoảng **30 – 85 USD/tháng** — đặt `$BUDGET_USD = 200` khi test ngắn hạn hoặc `350–400` nếu vận hành liên tục cả tháng.
 
 ---
 

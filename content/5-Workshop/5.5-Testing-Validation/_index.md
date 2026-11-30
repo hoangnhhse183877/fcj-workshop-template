@@ -44,7 +44,38 @@ aws elbv2 describe-target-health --target-group-arn $TG_ARN --region $env:AWS_RE
 
 ---
 
-### 2. CloudWatch Logs, CloudWatch Alarms, Amazon SNS & AWS Budgets
+### 2. API (`cURL`) Testing, Negative/Error Scenarios & RDS Database Verification
+
+Run live requests against `https://brandtracker.zill.vn` to verify healthy readiness, live RDS SQL Server connectivity, and negative/security error handling:
+
+```powershell
+# 2.1. Health & live TLS query against Amazon RDS SQL Server (ProblemDbContext)
+curl.exe -s -i https://brandtracker.zill.vn/health/live
+# Observed: HTTP/1.1 200 OK -> {"status":"live"}
+
+curl.exe -s -i https://brandtracker.zill.vn/health/ready
+# Observed: HTTP/1.1 200 OK -> {"status":"ready"} (queries Contents table on RDS)
+
+# 2.2. ERROR Case 1: Unauthenticated API call (expect 401 Unauthorized)
+curl.exe -s -i https://brandtracker.zill.vn/api/status
+# Observed: HTTP/1.1 401 Unauthorized -> {"status":401,"title":"Vui lòng đăng nhập để tiếp tục."}
+
+# 2.3. ERROR Case 2: POST missing Anti-Forgery CSRF token (expect 400 Bad Request)
+curl.exe -s -i -X POST -H "Content-Type: application/json" -d "{}" https://brandtracker.zill.vn/api/account/login
+# Observed: HTTP/1.1 400 Bad Request -> {"status":400,"title":"Phiên xác nhận đã hết hạn. Hãy tải lại trang."}
+```
+
+- **Authorization, Rate-Limit & Crawl Error Scenarios (`403` / `429` / `Partial`):**
+  - Standard member sessions requesting `/api/admin/*` or unauthorized workspaces receive **`403 Forbidden`** from `BusinessAccess`.
+  - Exceeding `AuthPermitPerMinute` (`10 req/min` default on the `"accounts"` rate-limiter policy) or the **AWS WAFv2** edge limit (`1,500 req/5-min` per IP) triggers **`429 Too Many Requests`**.
+  - When upstream social platforms rate-limit (`429`) or challenge with CAPTCHA, `SourceGovernor` commits already-collected posts cleanly as `Partial` and applies a cooldown window.
+- **RDS Database & Migration Verification:**
+  - The one-shot `--migrate` ECS task completed **43 EF Core migrations** (`75` tables including `Contents`, `Cases`, and `Hangfire.*`) with `ExitCode = 0`.
+  - `GET /health/ready` executes a live EF Core query against `Contents` over TLS (`global-bundle.pem`) inside the Isolated DB Subnet (`200 OK`), while `/admin/business` and CloudWatch `/ecs/brandtracker-staging` verify continuous Hangfire job persistence.
+
+---
+
+### 3. CloudWatch Logs, CloudWatch Alarms, Amazon SNS & AWS Budgets
 
 1. **CloudWatch Logs (`/ecs/brandtracker-staging`, 30-day retention):**
    Stream consolidated container logs across `web`, `worker`, `sentiment`, and `crawl`:
@@ -66,9 +97,9 @@ aws elbv2 describe-target-health --target-group-arn $TG_ARN --region $env:AWS_RE
 
 ---
 
-### 3. Live AI Probe & 5-Layer Simulator Validation in Admin Portal (`/admin`)
+### 4. Live AI Probe & 5-Layer Simulator Validation in Admin Portal (`/admin`)
 
-- **Bedrock Live Probe (0 user quota deducted):** Inside `/admin/system-config`, running **Live Probe** confirms both **Amazon Bedrock Converse** (`ap-southeast-1`, sample latency `520 ms`) and **Amazon Titan Text Embeddings V2** (`512-dim`, sample latency `185 ms`) authenticated via **IAM Task Role / AWS Credentials**:
+- **Bedrock Live Probe (0 user quota deducted):** Inside `/admin/system-config`, running **Live Probe** confirms **Amazon Bedrock Converse** (`ap-southeast-1`, sample latency `520 ms`) and Vector Embedding (`185 ms`) authenticated via **IAM Task Role / AWS Credentials**. *(The Admin UI screenshot below captures the earlier `Amazon Titan Text Embeddings V2` `512-dim` test probe, whereas the live Singapore `brandtracker-staging` deployment runs `global.anthropic.claude-sonnet-4-6` and `cohere.embed-multilingual-v3` since Titan v2 is unavailable in `ap-southeast-1`)*:
 
 ![Live Probe for Amazon Bedrock Converse & Titan Embeddings V2](/images/5-Workshop/evidence/bedrock-live-probe.png)
 
@@ -78,7 +109,7 @@ aws elbv2 describe-target-health --target-group-arn $TG_ARN --region $env:AWS_RE
 
 ---
 
-### 4. Automated Quality Gates Summary
+### 5. Automated Quality Gates Summary
 
 | Test / Validation Suite | Observed Result | Verified Coverage |
 | --- | --- | --- |

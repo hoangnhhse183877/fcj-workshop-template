@@ -12,6 +12,8 @@ pre: " <b> 5.3. </b> "
 
 ![BrandTracker 2-AZ AWS Deployment Architecture](/images/5-Workshop/architecture/brandtracker-aws-architecture.png)
 
+> **Source Architecture Files (hand-authored in `draw.io` using official AWS Architecture Icons):** [Download `.drawio` source](../../images/5-Workshop/architecture/brandtracker-aws-deployment.drawio) · [Download `AWS Architecture .xml`](../../images/5-Workshop/architecture/brandtracker-aws-architecture.xml)
+
 ---
 
 ### 2. Network Segmentation, Identity & Security Boundaries
@@ -48,7 +50,7 @@ Interactive HTTP requests run on `web` (`Jobs__Enabled=false`), while scheduled 
    - **Layer 3 (Semantic Deduplication):** Clusters near-duplicate comments (`cosine >= 0.93`) before LLM processing.
    - **Layer 4 (Local ONNX INT8 Sentiment Sidecar `127.0.0.1:5192`):** Scores two-polarity sentiment (`Vietnamese-Sentiment-visobert` + `twitter-roberta`), detects mixed praise/complaint clauses, and classifies **11 ABSA issue archetypes (`PostIssueDiagnostics`)** with **3-Horizon Playbooks**.
 3. **Evidence-Grounded AI Synthesis on Amazon Bedrock (`Layer 5`):**
-   - High-priority candidates (or human-pinned snapshots from the **2D/3D Evidence Data Lab**) are processed through **Amazon Bedrock Converse API** (authenticated via `EcsTaskRole` — zero static keys), **Bedrock Guardrails**, and **Amazon Titan Embeddings V2**.
+   - High-priority candidates (or human-pinned snapshots from the **2D/3D Evidence Data Lab**) are processed through **Amazon Bedrock Converse API (`global.anthropic.claude-sonnet-4-6`)** (authenticated via `EcsTaskRole` — zero static keys), **Bedrock Guardrails**, and **`Cohere Embed Multilingual v3` (`cohere.embed-multilingual-v3`)** in `ap-southeast-1`.
    - Backend code validates every `EvidenceSpan` back to its canonical `ContentVersion` in SQL Server before surfacing findings.
 4. **Actionable Native CRM Handoff:**
    - Operators promote findings via **1-Click "Move to CRM"** into owner-scoped `Case`, `Action`, and `Evidence` records tracked on a **4-stage Kanban board** (`New`, `In Progress`, `Waiting Feedback`, `Resolved`).
@@ -62,3 +64,20 @@ Interactive HTTP requests run on `web` (`Jobs__Enabled=false`), while scheduled 
 - **Pre-Deploy Quality Gates:** Every push to `main` passes offline/UI contracts (`quality-build.yml`) and live SQL Server 2022 integration tests (`sql-regression.yml`) before GitHub Actions assumes a short-lived **IAM OIDC** role, pushes 4 digest-pinned images to **ECR**, and runs **`scripts/ecs_rollout.py`**.
 - **Migration-Gated Rollout & Auto-Rollback:** The rollout script registers new task revisions, runs a one-shot `--migrate` Fargate task checking `exitCode == 0`, updates `web` and `worker` services sequentially, and automatically restores previous task definitions upon failure while emitting `ecs-release.json`.
 - **Observability & Recovery:** Container logs stream to CloudWatch `/ecs/brandtracker-<env>` (30-day retention). CloudWatch Alarms (ALB `5xx >= 10`, `UnHealthyHostCount >= 1`) and AWS Budgets (`80%` / `100%`) notify **Amazon SNS**, while RDS automated backups/PITR and **AWS CloudTrail** (365-day S3 retention) safeguard operational auditability and disaster recovery.
+
+---
+
+### 5. Service Selection Rationale & Reliability Model (Well-Architected Alignment)
+
+| Layer | Selected AWS Service | Alternatives Considered | Selection Rationale (Cost · HA · Managed Operations) |
+| --- | --- | --- | --- |
+| **Compute** | **Amazon ECS Fargate** (4 dedicated services) | Self-managed EC2, AWS Lambda | `.NET 10` + **Playwright Chromium** + the loopback **ONNX INT8 sidecar (`127.0.0.1:5192`)** require multi-container `awsvpc` loopback networking and unbounded execution beyond AWS Lambda's 15-minute/package limits, while Fargate avoids EC2 OS patching |
+| **Database** | **Amazon RDS SQL Server** (plus **PostgreSQL Multi-AZ** roadmap) | Amazon DynamoDB, SQL on EC2 | Relational ACID workflows across 75 tables (`43` migrations), **SQL Full-Text Search**, and durable **Hangfire SQL outbox** fit RDS with Multi-AZ PITR. Staging uses `db.t3.small` (`$48.78/mo`), with a documented PostgreSQL migration path reducing HA infrastructure costs by **~70%** |
+| **AI & Filtering** | **Local ONNX INT8 + Amazon Bedrock (`Claude Sonnet 4.6` + `Cohere Embed v3`)** | Self-hosted GPU EC2 (vLLM/Ollama), external LLM keys | **Serverless Bedrock** eliminates idle GPU compute fees (`$0` at rest) and authenticates via IAM Task Roles without static keys, while the **5-Layer ONNX cascade** drops noise at **0 tokens** prior to LLM invocation |
+| **Network & Discovery** | **S3 Gateway VPC Endpoint + AWS Cloud Map** | NAT Gateway for S3, second Internal ALB | **S3 Gateway Endpoint** is free and removes NAT per-GB data fees for artifact transfers. **AWS Cloud Map** (`brandtracker.internal`) enables `crawl-primary`/`crawl-backup` failover without paying for an extra Internal ALB |
+| **Storage & Secrets** | **Amazon EFS + S3 (`90d/365d Lifecycle`) + KMS/Secrets Manager** | Single-AZ EBS, `.env` secrets on host | **EFS Access Point** synchronizes ASP.NET Data Protection keys across rolling updates. S3 applies `BlockPublicAccess`, `SSE-KMS (BucketKeyEnabled)`, and **90-day lifecycle expiration** on temporary artifacts |
+
+**Reliability & Scaling Clarification:**
+- Fault tolerance is delivered today via **2-AZ ALB**, **Hangfire SQL persistent queues**, **Crawl Primary (AZ A) / Crawl Backup (AZ B)** failover with `SourceGovernor` cooldowns, and automated ECS rollback on failed migrations or health checks.
+- Staging intentionally leaves `WebDesiredCount` static (`1` staging / `2` prod) so load spikes cannot unexpectedly drain budget during evaluation. Production traffic scaling can attach `AWS::ApplicationAutoScaling::ScalableTarget` CPU/RequestCount policies alongside a shared Redis backplane for SignalR and rate limiters (tracked directly inside `/admin/cloud`).
+- 👉 **Full AWS Pricing Calculator breakdown & cost-optimization strategies:** see **[Section 5.8. Cost Estimation & Optimization](../5.8-cost-optimization/)**.

@@ -11,7 +11,7 @@ pre: " <b> 5.1. </b> "
 **BrandTracker** là nền tảng Social Listening & Brand Issue Resolution CRM do nhóm **StartUp** (FCAJ Season 4) phát triển, giúp doanh nghiệp B2C tại Việt Nam và thương hiệu cá nhân:
 - **Thu thập hội thoại công khai** từ 5 mạng xã hội (**YouTube, Reddit, TikTok, Facebook, Threads**) qua native browser/API adapters kết hợp cổng dự phòng (**Agent Reach v1.6.1** & **Public Crawl**).
 - **Lọc nhiễu & chấm cảm xúc tại chỗ không tốn token (0 token)** thông qua **Phễu 5 tầng Pre-AI** và sidecar **ONNX INT8** (`Vietnamese-Sentiment-visobert` + `twitter-roberta`), tách câu khen-chê đan xen (`Mixed`) và gom trùng ngữ nghĩa.
-- **Trích xuất vấn đề, bằng chứng gốc & phản chứng** bằng **Amazon Bedrock Converse API** + **Guardrails** + **Amazon Titan Embeddings V2**, đảm bảo mọi nhận định của AI đều có `EvidenceSpan` trích dẫn nguyên văn và Playbook khắc phục 3 giai đoạn.
+- **Trích xuất vấn đề, bằng chứng gốc & phản chứng** bằng **Amazon Bedrock Converse API (`Claude Sonnet 4.6`)** + **Guardrails** + **Cohere Embed Multilingual v3** (`cohere.embed-multilingual-v3` tại `ap-southeast-1`), đảm bảo mọi nhận định của AI đều có `EvidenceSpan` trích dẫn nguyên văn và Playbook khắc phục 3 giai đoạn.
 - **Chuyển hóa thành hành động trên Native CRM** (`Brand → Case → Action → Evidence → Resolution` dạng Bảng & Kanban 4 giai đoạn) kèm hệ thống quản trị **Metronic v9.5.0 Admin Portal** và **Trung tâm Điều hành 15 dịch vụ AWS (`/admin/cloud`)**.
 
 ---
@@ -39,4 +39,4 @@ Sau khi hoàn thành Workshop, người học có thể tự tay triển khai tr
 | **Identity & Audit** | AWS IAM, KMS CMK, Secrets Manager, AWS CloudTrail | Task/Execution Roles, mã hóa toàn bộ lưu trữ, xoay/tiêm secrets, ghi nhật ký API audit 365 ngày |
 | **Compute & Discovery** | Amazon ECR, Amazon ECS Fargate, AWS Cloud Map | 4 image registry, 4 ECS services (Web, Worker+Sentiment, Crawl Primary/Backup), private DNS `brandtracker.internal` |
 | **Database & Storage** | Amazon RDS SQL Server, Amazon S3, S3 VPC Endpoint, Amazon EFS | RDS (`sqlserver-ex` staging / `sqlserver-se` Multi-AZ prod), Private S3 artifacts, EFS keyring dùng chung |
-| **AI & Messaging** | Amazon Bedrock, Amazon SES v2, Amazon SNS, CloudWatch, AWS Budgets | Bedrock Converse + Titan Embeddings V2, email xác thực, SNS Ops Alerts, Logs/Alarms & Budget 80%/100% |
+| **AI & Messaging** | Amazon Bedrock, Amazon SES v2, Amazon SNS, CloudWatch, AWS Budgets | Bedrock Converse (`Claude Sonnet 4.6`) + `Cohere Embed v3`, email xác thực, SNS Ops Alerts, Logs/Alarms & Budget 80%/100% |

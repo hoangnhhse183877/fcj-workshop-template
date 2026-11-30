@@ -92,3 +92,21 @@ foreach ($repo in @("brandtracker-web", "brandtracker-worker", "brandtracker-sen
      aws acm delete-certificate --certificate-arn $CERT_ARN --region ap-southeast-1
    }
    ```
+
+---
+
+### Step 6: Post-Cleanup Billing Verification (Elastic IPs & Log Groups)
+
+Run one final sweep to verify zero unassociated **Elastic IPs (`$3.60/mo`)**, log groups, or unexpected billing items remain after teardown:
+
+```powershell
+# Confirm no orphaned Elastic IPs remain from NAT Gateways
+aws ec2 describe-addresses --region ap-southeast-1 --query "Addresses[*].{PublicIp:PublicIp,AllocationId:AllocationId,AssociationId:AssociationId}" --output table
+
+# Optional: remove retained container log group if no longer needed
+aws logs delete-log-group --log-group-name "/ecs/brandtracker-staging" --region ap-southeast-1 2>$null
+
+# Inspect active AWS Budgets
+$ACCOUNT_ID = (aws sts get-caller-identity --query Account --output text).Trim()
+aws budgets describe-budgets --account-id $ACCOUNT_ID --query "Budgets[*].{Name:BudgetName,Limit:BudgetLimit.Amount}" --output table
+```

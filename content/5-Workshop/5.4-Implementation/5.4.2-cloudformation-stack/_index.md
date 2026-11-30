@@ -8,7 +8,7 @@ pre: " <b> 5.4.2. </b> "
 
 ### Step 1: Validate the IaC Template with `cfn-lint`
 
-Validate all 1,165 lines of `infra/aws/cloudformation-commercial.yaml` against `ap-southeast-1` prior to deployment to guarantee **0 template/IAM errors**:
+Validate all 1,172 lines of `infra/aws/cloudformation-commercial.yaml` against `ap-southeast-1` prior to deployment to guarantee **0 template/IAM errors**:
 
 ```powershell
 cd D:\AWS\brand-tracker
@@ -67,7 +67,7 @@ aws cloudformation deploy `
     AlertNotificationEmail=$OPS_EMAIL
 ```
 
-> **Confirm SNS Subscription:** Open the **AWS Notifications** confirmation email sent to `$OPS_EMAIL` and click **Confirm subscription** to receive AWS Budgets (80%/100%) and CloudWatch Alarms (ALB 5xx / unhealthy targets).
+> **Confirm SNS Subscription & Budget Realism (`$BUDGET_USD`):** Open the **AWS Notifications** confirmation email sent to `$OPS_EMAIL` and click **Confirm subscription** to receive AWS Budgets (80%/100%) and CloudWatch Alarms (ALB 5xx / unhealthy targets). Note that running all 4 `staging` ECS tasks (`4.5 vCPU / 9 GiB` = `$199.65/mo`) + `db.t3.small` (`$48.78/mo`) + NAT + ALB + WAF continuously 24/7 consumes **~$330/month (~$11/day)** before credits/AI, whereas short-window testing or scaling crawl tasks down runs **~$30–$85/month** — use `$BUDGET_USD = 200` for intermittent testing or `350–400` for continuous 24/7 staging.
 
 ---
 

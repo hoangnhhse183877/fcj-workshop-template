@@ -40,16 +40,64 @@ cfn-lint --version
 
 ---
 
-### 3. Quyền hạn IAM cho tài khoản triển khai (`Deploy User / Role`)
+### 3. Phân tách Quyền IAM theo Nguyên tắc Least Privilege (Security Pillar)
 
-Để chạy trọn vẹn Workshop triển khai và dọn dẹp tài nguyên, IAM User hoặc Role thực thi (`aws sts get-caller-identity`) cần có các nhóm quyền tối thiểu sau (trên phạm vi region `ap-southeast-1` và tài nguyên `brandtracker-*`):
+Workshop áp dụng mô hình **tách bạch tuyệt đối quyền triển khai (Deployer)** và **quyền thực thi ứng dụng (`EcsTaskRole`)**:
+
+#### 3.1. Runtime `EcsTaskRole` — Quyền tối thiểu cho Container đang chạy trên AWS
+Trong `infra/aws/cloudformation-commercial.yaml`, các container **Web**, **Worker** và **Crawl Gateway** chỉ được gắn đúng các quyền cần thiết gắn theo từng ARN tài nguyên (`ArtifactsBucket`, `BrandTrackerKmsKey`, `AlertsTopic` và Bedrock Guardrails/Models), hoàn toàn **không có quyền quản trị IAM, EC2, RDS hay VPC** và **không nhúng Static Access Key**:
 
 ```json
 {
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "BrandTrackerWorkshopProvisioning",
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::brandtracker-<env>-artifactsbucket-*/*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["kms:Decrypt", "kms:GenerateDataKey"],
+      "Resource": "arn:aws:kms:ap-southeast-1:<account-id>:key/<kms-key-id>"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
+      "Resource": [
+        "arn:aws:bedrock:*::foundation-model/*",
+        "arn:aws:bedrock:*:<account-id>:inference-profile/*",
+        "arn:aws:bedrock:*:<account-id>:application-inference-profile/*"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["bedrock:ApplyGuardrail"],
+      "Resource": "arn:aws:bedrock:ap-southeast-1:<account-id>:guardrail/*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["sns:Publish"],
+      "Resource": "arn:aws:sns:ap-southeast-1:<account-id>:brandtracker-<env>-ops-alerts"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["cloudwatch:PutMetricData", "ses:SendEmail", "ssmmessages:CreateControlChannel", "ssmmessages:CreateDataChannel", "ssmmessages:OpenControlChannel", "ssmmessages:OpenDataChannel"],
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+#### 3.2. Deployer Provisioning Policy (Chỉ dùng khi khởi tạo / cập nhật CloudFormation)
+Để CLI của người vận hành hoặc **GitHub Actions IAM OIDC Role** triển khai trọn bộ stack IaC (tạo VPC, Security Group, ECS, RDS, WAFv2, KMS, Secrets Manager), IAM Principal triển khai cần nhóm quyền Provisioning dưới đây (khuyến nghị gắn thêm điều kiện `Condition` giới hạn `aws:RequestedRegion = ap-southeast-1`):
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "BrandTrackerStackProvisioning",
       "Effect": "Allow",
       "Action": [
         "acm:ListCertificates",
@@ -87,10 +135,15 @@ cfn-lint --version
         "sns:*",
         "wafv2:*"
       ],
-      "Resource": "*"
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": ["ap-southeast-1", "us-east-1"]
+        }
+      }
     }
   ]
 }
 ```
 
-> **Lưu ý bảo mật:** Không sử dụng tài khoản **Root** cho các thao tác CLI hàng ngày. Trong quá trình chạy trên AWS, các container **Web**, **Worker** và **Crawl Gateway** sử dụng `EcsTaskRole` riêng với quyền tối thiểu chỉ giới hạn vào đúng `ArtifactsBucket`, `BrandTrackerKmsKey`, `AlertsTopic` và Bedrock Inference/Guardrails — không bao giờ nhúng Access Key tĩnh vào Docker image hay file cấu hình.
+> **Lưu ý bảo mật:** Tuyệt đối không dùng tài khoản **AWS Root** cho thao tác hàng ngày và không gắn quyền Provisioning vào container runtime. Quyền đọc Secret từ **Secrets Manager** chỉ nằm ở **`EcsExecutionRole`** (giới hạn vào 4 secret `/brandtracker/<env>/*`) để ECS Agent tiêm biến môi trường lúc khởi động container.

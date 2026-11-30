@@ -44,7 +44,38 @@ aws elbv2 describe-target-health --target-group-arn $TG_ARN --region $env:AWS_RE
 
 ---
 
-### 2. Giám sát CloudWatch Logs, CloudWatch Alarms, Amazon SNS & AWS Budgets
+### 2. Kiểm thử API (`cURL`), Kịch bản Lỗi & Xác thực Dữ liệu RDS SQL Server
+
+Thực hiện các request trực tiếp tới endpoint thực tế `https://brandtracker.zill.vn` để kiểm chứng đồng thời **luồng thành công**, **kiểm tra kết nối Database RDS** và **phản ứng của hệ thống trước các kịch bản lỗi / bảo mật**:
+
+```powershell
+# 2.1. Kiểm tra Health & kết nối TLS tới Amazon RDS SQL Server (ProblemDbContext)
+curl.exe -s -i https://brandtracker.zill.vn/health/live
+# Kết quả: HTTP/1.1 200 OK -> {"status":"live"}
+
+curl.exe -s -i https://brandtracker.zill.vn/health/ready
+# Kết quả: HTTP/1.1 200 OK -> {"status":"ready"} (đọc thực tế bảng Contents trên RDS)
+
+# 2.2. Kịch bản LỖI 1: Truy cập API nội bộ khi chưa đăng nhập (expect 401 Unauthorized)
+curl.exe -s -i https://brandtracker.zill.vn/api/status
+# Kết quả: HTTP/1.1 401 Unauthorized -> {"status":401,"title":"Vui lòng đăng nhập để tiếp tục."}
+
+# 2.3. Kịch bản LỖI 2: Gửi POST sai định dạng / thiếu Anti-Forgery CSRF token (expect 400 Bad Request)
+curl.exe -s -i -X POST -H "Content-Type: application/json" -d "{}" https://brandtracker.zill.vn/api/account/login
+# Kết quả: HTTP/1.1 400 Bad Request -> {"status":400,"title":"Phiên xác nhận đã hết hạn. Hãy tải lại trang."}
+```
+
+- **Kịch bản lỗi phân quyền & quá tải (`403` / `429` / `Partial`):**
+  - Tài khoản thành viên thường gọi endpoint quản trị `/api/admin/*` hoặc workspace khác bị chặn ở lớp `BusinessAccess` với mã **`403 Forbidden`**.
+  - Gửi vượt ngưỡng `AuthPermitPerMinute` (`10 req/phút` mặc định trên policy `"accounts"`) hoặc ngưỡng **AWS WAFv2** (`1.500 req/5 phút` mỗi IP) tự động bị chặn với **`429 Too Many Requests`**.
+  - Khi nguồn thu thập mạng xã hội trả `429` hoặc yêu cầu CAPTCHA, `SourceGovernor` ghi trạng thái `Partial` vào DB, giữ nguyên dữ liệu đã thu được và kích hoạt cooldown.
+- **Xác nhận dữ liệu & migration trên RDS SQL Server:**
+  - Tác vụ Fargate one-shot `--migrate` đã thực thi trọn vẹn **43 EF Core migrations** (`75` bảng gồm `Contents`, `Cases`, `Hangfire.*`) với `ExitCode = 0`.
+  - Lệnh `GET /health/ready` truy vấn trực tiếp bảng `Contents` trên RDS trong Isolated DB Subnet qua chứng chỉ `global-bundle.pem` (`200 OK`), đồng thời trang `/admin/business` & CloudWatch `/ecs/brandtracker-staging` xác nhận Hangfire worker và Business tables hoạt động ổn định.
+
+---
+
+### 3. Giám sát CloudWatch Logs, CloudWatch Alarms, Amazon SNS & AWS Budgets
 
 1. **CloudWatch Logs (`/ecs/brandtracker-staging`, lưu giữ 30 ngày):**
    Toàn bộ log của 4 thành phần được gom theo prefix `web`, `worker`, `sentiment` và `crawl`:
@@ -66,9 +97,9 @@ aws elbv2 describe-target-health --target-group-arn $TG_ARN --region $env:AWS_RE
 
 ---
 
-### 3. Kiểm chứng Trực tiếp AI & Phễu 5 Tầng trong Admin Portal (`/admin`)
+### 4. Kiểm chứng Trực tiếp AI & Phễu 5 Tầng trong Admin Portal (`/admin`)
 
-- **Bedrock Live Probe (0 trừ hạn mức khách hàng):** Trong `/admin/system-config`, bấm **Kiểm tra kết nối trực tiếp** xác minh kết nối **Amazon Bedrock Converse** (`ap-southeast-1`, độ trễ đo mẫu `520 ms`) và **Amazon Titan Text Embeddings V2** (`512 chiều`, độ trễ đo mẫu `185 ms`) qua **IAM Task Role / AWS Credentials**:
+- **Bedrock Live Probe (0 trừ hạn mức khách hàng):** Trong `/admin/system-config`, bấm **Kiểm tra kết nối trực tiếp** xác minh kết nối **Amazon Bedrock Converse** (`ap-southeast-1`, độ trễ đo mẫu `520 ms`) và Vector Embedding (`185 ms`) qua **IAM Task Role / AWS Credentials**. *(Ảnh chụp bên dưới ghi nhận lượt Live Probe cấu hình thử nghiệm ban đầu với `Amazon Titan Text Embeddings V2` `512 chiều`, còn trên stack `brandtracker-staging` triển khai thực tế tại Singapore sử dụng `global.anthropic.claude-sonnet-4-6` và `cohere.embed-multilingual-v3` do Titan v2 chưa hỗ trợ tại `ap-southeast-1`)*:
 
 ![Kiểm tra kết nối trực tiếp Amazon Bedrock Converse & Titan Embeddings V2](/images/5-Workshop/evidence/bedrock-live-probe.png)
 
@@ -78,7 +109,7 @@ aws elbv2 describe-target-health --target-group-arn $TG_ARN --region $env:AWS_RE
 
 ---
 
-### 4. Tổng hợp Kết quả Kiểm thử Tự động (Quality Gates)
+### 5. Tổng hợp Kết quả Kiểm thử Tự động (Quality Gates)
 
 | Bộ kiểm thử / Công cụ | Kết quả xác nhận | Phạm vi kiểm chứng |
 | --- | --- | --- |

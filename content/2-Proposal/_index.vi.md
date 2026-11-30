@@ -1,6 +1,7 @@
 ---
 title: "Bản đề xuất"
 date: 2026-11-27
+lastmod: 2026-11-30
 weight: 2
 chapter: false
 pre: " <b> 2. </b> "
@@ -9,7 +10,7 @@ pre: " <b> 2. </b> "
 # BrandTracker
 ## Nền tảng Theo dõi, Phân tích Bằng chứng Mạng xã hội và Quản lý Cải thiện Thương hiệu trên AWS
 
-> **Nguồn và phạm vi đóng góp:** Đây là bản đề xuất chung của nhóm StartUp (FCAJ - FPT - Season 4) cho dự án BrandTracker, được đưa vào báo cáo cá nhân từ [Proposal của nhóm](https://huyplay.github.io/fcaj-workshop/vi/2-proposal/) và [mã nguồn tài liệu](https://github.com/huyplay/fcaj-workshop/tree/main/content/2-Proposal). Kiến trúc, lộ trình, ngân sách và kết quả kỹ thuật dưới đây thuộc phạm vi dự án chung. Vai trò của em là AI; công việc cá nhân được trình bày trong [Worklog](../1-worklog/). Lộ trình nhóm kéo dài đến ngày kết thúc thực tập chính thức (14/12/2026). Báo cáo cá nhân này chỉ ghi nhận công việc đến hạn nộp ngày 30/11/2026; các công việc từ 01/12 đến 14/12 nằm ngoài phạm vi báo cáo hiện tại và sẽ được bổ sung nếu có yêu cầu cập nhật sau. Các mốc tương lai không phải xác nhận công việc cá nhân đã hoàn thành. Số liệu chi phí là dự toán trong đề xuất nhóm, không phải hóa đơn AWS thực tế; kết quả kiểm thử và triển khai là kết quả do nhóm báo cáo.
+> **Nguồn và phạm vi đóng góp:** Đây là bản đề xuất chung của nhóm StartUp (FCAJ - FPT - Season 4) cho dự án BrandTracker, được đưa vào báo cáo cá nhân từ [Proposal của nhóm](https://huyplay.github.io/fcaj-workshop/vi/2-proposal/) và [mã nguồn tài liệu](https://github.com/huyplay/fcaj-workshop/tree/main/content/2-Proposal). Kiến trúc, lộ trình, ngân sách và kết quả kỹ thuật dưới đây thuộc phạm vi dự án chung. Vai trò của em là AI; công việc cá nhân được trình bày trong [Worklog](../1-worklog/). Lộ trình nhóm kéo dài đến ngày kết thúc thực tập chính thức (14/12/2026). Báo cáo cá nhân này chỉ ghi nhận công việc đến hạn nộp ngày 30/11/2026; các công việc từ 01/12 đến 14/12 nằm ngoài phạm vi báo cáo hiện tại và sẽ được bổ sung nếu có yêu cầu cập nhật sau. Các mốc tương lai không phải xác nhận công việc cá nhân đã hoàn thành. Dự toán và số liệu Cost Explorer được phân biệt theo tài liệu nhóm; kết quả kiểm thử, triển khai và chi phí quan sát được do nhóm báo cáo, chưa được kiểm chứng độc lập. Bản đồng bộ ngày 30/11/2026 theo [phiên bản nguồn](https://github.com/huyplay/fcaj-workshop/tree/24bf40ab4a893b93b0ff0feac80e25a7ca3a0c14/content/2-Proposal).
 
 ### 1. Tóm tắt điều hành
 
@@ -56,7 +57,7 @@ Hệ thống được thiết kế theo mô hình **Modular Monolith** (ASP.NET 
 2. **Bước 2 (`ECS Web → ECS Worker`):** Yêu cầu thu thập/phân tích được đẩy vào hàng đợi Hangfire SQL để container **ECS Worker** (5 cron jobs định kỳ) xử lý bất đồng bộ.
 3. **Bước 3 (`ECS Worker → Crawl Router / Cloud Map → Crawl Gateways`):** `CrawlGatewayRouter` ưu tiên adapter native, tự động failover qua **AWS Cloud Map** tới **Crawl Primary / Backup (`:8091`)** và kết nối mạng xã hội qua NAT Gateway.
 4. **Bước 4 (`Layers 1–2 Filter → Layer 3 Semantic Dedupe → Layer 4 ONNX Sidecar :5192`):** Dữ liệu thô đi qua **5 tầng lọc Pre-AI (`0 token` trả phí)** gồm lọc spam/nhiễu và loại trừ tên trùng (Layers 1–2), khử trùng ngữ nghĩa `cosine >= 0.93` (Layer 3), và chấm cảm xúc song ngữ + 11 mẫu vấn đề ABSA trên **ONNX INT8 sidecar `127.0.0.1:5192`** (Layer 4).
-5. **Bước 5 (`Layer 4 → Layer 5 Amazon Bedrock`):** Chỉ các cụm phản hồi chất lượng cao mới được gửi lên **Amazon Bedrock** (**Converse API + Bedrock Guardrails + Titan Embeddings V2**) để trích xuất và tổng hợp.
+5. **Bước 5 (`Layer 4 → Layer 5 Amazon Bedrock`):** Chỉ các cụm phản hồi chất lượng cao mới được gửi lên **Amazon Bedrock** (**Converse API `Claude Sonnet 4.6` + Bedrock Guardrails + `Cohere Embed Multilingual v3`** tại `ap-southeast-1`) để trích xuất và tổng hợp.
 6. **Bước 6 (`Bedrock ↔ Evidence Lab 2D/3D`):** Người duyệt kiểm tra trích dẫn trên đồ thị **Evidence Lab (2D/3D)**, ghim `EvidenceSpan` và code backend đối chiếu ngược về đúng `ContentVersion` gốc.
 7. **Bước 7 (`Evidence Lab → Native Kanban CRM`):** Đẩy **1-Click** sang **Native Kanban CRM** (*Case → Action → Resolution*).
 8. **Bước 8 (`Persistence & Media`):** Mọi nội dung chuẩn, chỉ số AI và bảng CRM ghi bền vào **RDS SQL Server** (`Canonical Content`, `Derived Store`, `CRM Tables`), còn ảnh/snapshot lưu trên **Amazon S3** riêng tư.
@@ -70,7 +71,7 @@ Hệ thống được thiết kế theo mô hình **Modular Monolith** (ASP.NET 
 - **Amazon ECS (Fargate), Amazon ECR & AWS Cloud Map:** Lưu trữ 4 OCI images (`web`, `worker`, `sentiment`, `crawl-gateway`) theo SHA-256 digest bất biến trên ECR, chạy các dịch vụ Web, Worker (+ sidecar ONNX `:5192`) và cặp Crawl Gateway (Primary/Backup `:8091`) không cần quản trị EC2, đồng thời phân giải DNS nội bộ `brandtracker.internal` qua AWS Cloud Map.
 - **Amazon RDS for SQL Server (Multi-AZ) & Amazon EFS:** RDS lưu trữ tập trung hội thoại chuẩn hóa, quyền workspace, CRM, retrieval trace và Hangfire queue với automated backups/PITR. Regional EFS Access Point (UID/GID 1654) chia sẻ Data Protection keyring đồng bộ giữa các API/Worker replica.
 - **Amazon S3:** Lưu trữ riêng tư (Block Public Access) cho ảnh/tệp đính kèm bài viết, payload nén, snapshot báo cáo và log kiểm toán.
-- **Amazon Bedrock:** Cung cấp tầng suy luận LLM (**Converse API**, **Bedrock Guardrails** và **Amazon Titan Embeddings V2**) với phân tầng model để trích xuất vấn đề, kiểm tra trích dẫn và tổng hợp khuyến nghị.
+- **Amazon Bedrock:** Cung cấp tầng suy luận LLM (**Converse API** với `Claude Sonnet 4.6` / `Haiku 4.5`, **Bedrock Guardrails** và **Cohere Embed Multilingual v3** tại `ap-southeast-1`, thay thế `Titan v2` vốn chưa mở ở Singapore) với phân tầng model để trích xuất vấn đề, kiểm tra trích dẫn và tổng hợp khuyến nghị.
 - **AWS IAM, Secrets Manager, KMS & CloudTrail:** Tách bạch execution role, task role (dùng ECS Container Credentials tạm thời), migration principal và GitHub Actions OIDC deploy role, mã hóa 4 secret tập trung qua KMS CMK, đồng thời ghi vết kiểm toán toàn bộ control plane.
 - **Amazon CloudWatch, Amazon SNS, AWS Budgets & CloudFormation:** Thu gom log/metrics/alarm, gửi cảnh báo vận hành qua SNS, theo dõi ngân sách qua Budgets và quản trị toàn bộ hạ tầng bằng Infrastructure as Code (`infra/aws/cloudformation-commercial.yaml`).
 
@@ -80,7 +81,7 @@ Hệ thống được thiết kế theo mô hình **Modular Monolith** (ASP.NET 
 - **Tầng Điều phối & Bảo mật API (`ECS Web :8080` / `TopProblem.Api`):** Xác thực session/cookie, bảo vệ CSRF, kiểm soát hạn mức quota, idempotency key và phân quyền **Workspace C01/C02**.
 - **Tầng Thu thập & Dự phòng (`ECS Worker` + `CrawlGatewayRouter` + `Crawl Primary/Backup :8091`):** Hàng đợi nền Hangfire SQL (5 cron schedules) kết hợp adapter native và cặp cổng HTTP dự phòng phân giải qua **AWS Cloud Map**, bảo vệ bằng `CrawlExecutionLease`, `SourceGovernor` cooldown và `Fenced Crawl Recovery`.
 - **Tầng Lọc Pre-AI 5 Lớp & Sidecar ONNX (`Layers 1–4`):** Chạy tuần tự **SignalFilter & Brand Exclusions (L1–L2)** → **Semantic Deduplication `cosine >= 0.93` (L3)** → **Local ONNX INT8 Sentiment Sidecar `127.0.0.1:5192`** chấm cảm xúc 2 cực và **11 mẫu vấn đề ABSA** (L4) giúp cắt nhiễu ở mức `0 token` trả phí.
-- **Tầng Phân tích AI có Bằng chứng (`Layer 5 · Amazon Bedrock`):** Gọi **Bedrock Converse API + Guardrails + Titan Embeddings V2**, trích xuất theo JSON schema, đối chiếu ngược từng `EvidenceSpan` về `ContentVersion` trong SQL Server và ghi `Provider Call Journal`.
+- **Tầng Phân tích AI có Bằng chứng (`Layer 5 · Amazon Bedrock`):** Gọi **Bedrock Converse API + Guardrails + Cohere Embed v3**, trích xuất theo JSON schema, đối chiếu ngược từng `EvidenceSpan` về `ContentVersion` trong SQL Server và ghi `Provider Call Journal`.
 - **Tầng Lưu trữ & CRM Native (`RDS SQL Server` + `Amazon S3` + `CrmService`):** SQL Server lưu 3 nhóm dữ liệu chuẩn (`Canonical Content`, `Derived Store`, `CRM Tables`), còn S3 quản lý media/snapshots. Luồng CRM kiểm soát vòng đời *Case → Action → Resolution* và tự ẩn trích dẫn nếu nguồn gốc bị sửa/xóa/thu hồi quyền.
 
 ### 4. Triển khai kỹ thuật
@@ -92,13 +93,13 @@ Dự án được triển khai bài bản qua 4 giai đoạn xuyên suốt kỳ 
 1. **Giai đoạn 1 — Nghiên cứu học thuật, chốt kiến trúc & dựng MVP (Tuần 1–4):** Học nền tảng AWS (IAM, VPC, EC2, S3, RDS, Docker/ECS), tham chiếu GummySearch & 5 bài báo nghiên cứu (CHI 2026, ACL Findings 2026, ACM TOIS 2026...), chốt **10 ADR** và dựng hoàn chỉnh MVP crawler 5 mạng xã hội, xử lý tiếng Việt/teencode, chỉ mục ngữ nghĩa (307/307 nội dung) kèm bộ đo Recall/nDCG.
 2. **Giai đoạn 2 — Mở rộng tính năng doanh nghiệp, CRM Native & Data Lab 3D (Tuần 5–8):** Xây dựng Topic Follow, AI Reuse, bộ đánh giá chất lượng tiếng Việt (62 Python tests), tái cấu trúc thương hiệu **BrandTracker**, triển khai **CRM Native**, **Brand Identity + Collection Snapshot**, phân quyền **Workspace C01/C02a/C02b**, **Evidence Data Lab 2D/WebGL 3D** và **Source Governor** (đạt 792 .NET/SQL tests).
 3. **Giai đoạn 3 — Hoàn thiện vận hành, kiến trúc AWS 2 AZ & luồng CRM Intake (Tuần 9–10):** Di chuyển Admin sang React 19 + Twenty UI 2.56, triển khai **Fenced Crawl Recovery**, **Comment Quality Scoring**, tích hợp **Agent Reach v1.6.1** & **Public Crawl**, khép kín luồng **Reviewed Feedback → CRM Intake** (961 tests), thiết kế bộ sơ đồ AWS 2 AZ, kiến trúc SQL/S3 và dự toán chi phí AWS + Amazon Bedrock.
-4. **Giai đoạn 4 — Thương mại hóa, AWS IaC/CI-CD, ONNX Sidecar & Deploy Staging (Tuần 11–12):** Hoàn thiện gói nâng cấp thương mại (`feat/commercial-v1`), bổ sung **Local ONNX INT8 Sentiment Sidecar (`127.0.0.1:5192`) + 11 mẫu vấn đề ABSA**, **AWS CloudFormation** (đạt 0 lỗi `cfn-lint` cho `ap-southeast-1`), script rollout/rollback ECS Fargate (`scripts/ecs_rollout.py`) đẩy 4 ECR images, triển khai live thành công stack `brandtracker-staging` (4/4 ECS services + RDS SQL + EFS + ACM `ISSUED` + Bedrock Converse/Guardrails), đạt **974/974 .NET/SQL Release tests (0 skip)** và hoàn thiện tài liệu Workshop triển khai.
+4. **Giai đoạn 4 — Thương mại hóa, AWS IaC/CI-CD, ONNX Sidecar & Deploy Staging (Tuần 11–12):** Hoàn thiện gói nâng cấp thương mại (`feat/commercial-v1`), bổ sung **Local ONNX INT8 Sentiment Sidecar (`127.0.0.1:5192`) + 11 mẫu vấn đề ABSA**, **AWS CloudFormation** (đạt 0 lỗi `cfn-lint` cho `ap-southeast-1`), script rollout/rollback ECS Fargate (`scripts/ecs_rollout.py`) đẩy 4 ECR images, triển khai live thành công stack `brandtracker-staging` (4/4 ECS services + RDS `db.t3.small` + EFS + ACM `ISSUED` + Bedrock `Claude Sonnet 4.6` / `Cohere Embed v3`), nâng kiểm thử lên **1.033/1.033 .NET/SQL tests (0 skip)** + **11/11 ECS rollout tests** (`30/11`) và hoàn thiện tài liệu Workshop triển khai.
 
 *Yêu cầu kỹ thuật*
 
 - **Backend & Database:** .NET SDK 10, ASP.NET Core Minimal API, Entity Framework Core (43 migrations, 75 bảng), SQL Server 2019/2022 (hoặc RDS SQL Server + chứng chỉ `global-bundle.pem`), Hangfire SQL storage.
-- **Frontend & UI Testing:** HTML/CSS/Vanilla JS, D3/ECharts/WebGL 3D (Evidence Lab), React 19 + TypeScript + `twenty-ui` 2.56 + esbuild (Admin Dashboard & 15-service AWS Service Hub), Playwright Chromium (42 Node UI tests).
-- **AI, Search & Crawler:** Phễu Pre-AI 5 tầng (`SignalFilter`, `Identity Exclusions`, `Cosine >= 0.93 Dedupe`, **Local ONNX INT8 Sidecar `:5192`**, **Amazon Bedrock Converse + Guardrails + Titan Embeddings V2**), bộ đánh giá Python (62 tests), adapter đa nền tảng & cụm Crawl Gateway (`crawl-primary` / `crawl-backup` `:8091`).
+- **Frontend & UI Testing:** HTML/CSS/Vanilla JS, D3/ECharts/WebGL 3D (Evidence Lab), React 19 + TypeScript + `twenty-ui` 2.56 + esbuild (Admin Dashboard & 15-service AWS Service Hub), Playwright Chromium.
+- **AI, Search & Crawler:** Phễu Pre-AI 5 tầng (`SignalFilter`, `Identity Exclusions`, `Cosine >= 0.93 Dedupe`, **Local ONNX INT8 Sidecar `:5192`**, **Amazon Bedrock Converse + Guardrails + Cohere Embed v3**), bộ đánh giá Python (62 tests), adapter đa nền tảng & cụm Crawl Gateway (`crawl-primary` / `crawl-backup` `:8091`).
 - **Cloud & DevOps:** 4 Dockerfile multi-stage (`web`, `worker`, `sentiment`, `crawl-gateway`), AWS CloudFormation (`cfn-lint`), GitHub Actions + OIDC, script triển khai ECS Fargate pin digest bất biến & chạy migration `--migrate` tách biệt, AWS SDK Container Credentials.
 
 ### 5. Lộ trình & Mốc triển khai
@@ -111,7 +112,7 @@ Dự án được triển khai bài bản qua 4 giai đoạn xuyên suốt kỳ 
   - Tái cấu trúc **BrandTracker**, bàn giao CRM Native, Brand Identity, Workspace Isolation (C01/C02), Evidence Data Lab 2D/3D và Source Governor (792 .NET/SQL tests pass).
 - **Tháng 3 (Tuần 9–12 · 09/11 – 30/11/2026, mốc chốt báo cáo hiện tại):**
   - Hoàn thành Admin Twenty UI (React 19), Crawl Recovery, tham dự Workshop Strands Agents & Bedrock AgentCore (14/11).
-  - Tích hợp Agent Reach/Public Crawl, khép kín luồng Reviewed Feedback → CRM (961 tests), hoàn thiện sơ đồ AWS 2 AZ + dự toán Bedrock/S3, sửa dứt điểm lỗi P0/P1 CloudFormation (`cfn-lint` 0 lỗi), tách `ECS Web`/`ECS Worker` + sidecar ONNX INT8 (`:5192`), triển khai staging thực tế `brandtracker-staging` (`4/4` ECS services, ACM `ISSUED`), đạt **974/974 tests** (27/11) và chuẩn bị Workshop/báo cáo cuối kỳ OJT (chưa nộp báo cáo).
+  - Tích hợp Agent Reach/Public Crawl, khép kín luồng Reviewed Feedback → CRM (961 tests), hoàn thiện sơ đồ AWS 2 AZ + dự toán Bedrock/S3, sửa dứt điểm lỗi P0/P1 CloudFormation (`cfn-lint` 0 lỗi), tách `ECS Web`/`ECS Worker` + sidecar ONNX INT8 (`:5192`), triển khai staging thực tế `brandtracker-staging` (`4/4` ECS services, ACM `ISSUED`, Bedrock `Claude Sonnet 4.6` + `Cohere Embed v3`), đạt **974/974 tests** (Release Audit 27/11) → **1.033/1.033 tests** (`30/11` Run `#46326676302`) và hoàn thiện tài liệu Workshop/báo cáo cuối kỳ OJT (chưa xác nhận nộp báo cáo cá nhân).
 - **Sau kỳ thực tập (Giai đoạn mở rộng dự kiến):**
   - Nghiệm thu vận hành tải thực tế AWS staging (`STG-01`), diễn tập phục hồi thảm họa (`DR-01`), đánh giá mù chất lượng AI trên bộ nhãn chuẩn tiếng Việt (`AI-01`), mở rộng sang **RDS PostgreSQL Multi-AZ** để tối ưu ~70% chi phí hạ tầng và tích hợp **Amazon Bedrock AgentCore** cho tác vụ điều tra thương hiệu tự động.
 
@@ -144,9 +145,12 @@ Dự toán được lập từ đơn giá chính thức **AWS Price List tại r
 | **Phân tầng khuyến nghị: 90% Haiku 5.5 + 10% Sonnet 5.5** | — | — | **52,20 USD** |
 | Claude Sonnet 5.5 (100% workload) | 2,00 USD | 10,00 USD | 360,00 USD |
 
+*\*\*Lưu ý đối chiếu 2 bảng trên với stack staging thực tế (`29–30/11`):*
+- *Bảng hạ tầng trên tính từ đơn giá tham chiếu ngày `17/11/2026` (gộp 1 API `1 vCPU / 4 GiB` + 1 Gateway `0,25 vCPU / 0,5 GiB`, RDS `db.t3.medium 50 GiB`, mô hình AI tham chiếu `Haiku 5.5 / Sonnet 5.5`). Trên stack **`brandtracker-staging`** triển khai thực tế tại `ap-southeast-1` theo `infra/aws/cloudformation-commercial.yaml`: RDS hạ xuống **`db.t3.small 30 GiB`** (`48,78 USD/tháng`) để tiết kiệm, AI thực chạy dùng **`global.anthropic.claude-sonnet-4-6`** + **`cohere.embed-multilingual-v3`**, còn 4 ECS Fargate services tách riêng (`web 0,5/1G`, `worker+sentiment 2/4G`, `crawl-primary 1/2G`, `crawl-backup 1/2G` = `199,65 USD/tháng`) + 1 NAT + ALB + WAFv2 tiêu thụ **`~330 USD/tháng`** nếu bật liên tục 24/7 (`4,40 USD` cho ~10–11h đo thực tế ngày 29/11, Net `0 USD` sau Free Tier Credit). Nếu chỉ bật test ngắn ngày (~3–7 ngày/tháng) hoặc tối giản không NAT/backup crawl, chi phí thực tế chỉ khoảng **`30 – 85 USD/tháng`**.*
+
 *Tổng ngân sách dự kiến cho giai đoạn Pilot*
 
-- **Gói Pilot khởi điểm (Hạ tầng Pilot Express + AI phân tầng Bedrock):** **~328,50 USD/tháng** (dự trù biên dao động **310 – 450 USD/tháng**, tương đương **~3.942 – 5.400 USD/12 tháng**).
+- **Gói Pilot khởi điểm (Hạ tầng Pilot Express + AI phân tầng Bedrock):** chi phí cơ sở mô hình hóa **~328,50 USD/tháng** (**~3.942 USD/12 tháng**), biên dự toán linh hoạt **310 – 450 USD/tháng** (tương đương **3.720 – 5.400 USD/12 tháng**).
 - **Lưu ý minh bạch:** Dự toán chưa bao gồm thuế VAT, phí mua tên miền, gói AWS Support trả phí và chi phí API mạng xã hội trả phí (nếu nâng cấp ngoài nguồn công khai).
 
 ### 7. Đánh giá rủi ro
@@ -165,7 +169,7 @@ Dự toán được lập từ đơn giá chính thức **AWS Price List tại r
 - **Nguồn dữ liệu xã hội:** Áp dụng `SourceGovernor` (cooldown bền vững trên SQL), giới hạn request budget, cơ chế `checkpoint/resume`, chuỗi gateway dự phòng (**Agent Reach** + **Public Crawl**) và báo cáo trung thực trạng thái `Partial` thay vì che giấu thiếu dữ liệu.
 - **Chi phí Cloud & AI:** Bật `AI Result Reuse` tránh gọi lại model khi dữ liệu không đổi, áp dụng phân tầng model Haiku/Sonnet, ghi nhật ký `Provider Call Journal`, đặt cảnh báo **AWS Budgets** & CloudWatch Alarms và lập lộ trình chuyển sang RDS PostgreSQL khi dữ liệu tăng trưởng.
 - **Chất lượng & Bảo mật AI:** Bắt buộc đối chiếu `EvidenceSpan` nguyên văn bằng mã nguồn, giữ bước người duyệt khóa snapshot bằng chứng trên **Evidence Data Lab**, cô lập nội dung mạng xã hội như dữ liệu không tin cậy để chặn prompt injection.
-- **Hạ tầng & Phân quyền:** Kiểm tra tự động 974 .NET/SQL tests & `cfn-lint` 0 lỗi, cô lập chặt quyền theo **Workspace C01/C02**, dùng **ECS Task Role Container Credentials** tạm thời (không hardcode AWS key) và bắt buộc HTTPS + CSRF + mã hóa secret qua **AWS Secrets Manager**.
+- **Hạ tầng & Phân quyền:** Kiểm tra tự động **1.033 .NET/SQL tests** & `cfn-lint` 0 lỗi, cô lập chặt quyền theo **Workspace C01/C02**, dùng **ECS Task Role Container Credentials** tạm thời (không hardcode AWS key) và bắt buộc HTTPS + CSRF + mã hóa secret qua **AWS Secrets Manager**.
 
 *Kế hoạch dự phòng*
 
@@ -178,7 +182,7 @@ Dự toán được lập từ đơn giá chính thức **AWS Price List tại r
 *Cải tiến kỹ thuật*
 
 - Xây dựng thành công nền tảng **BrandTracker** hoàn chỉnh từ đầu đến cuối cho 5 mạng xã hội (Facebook, TikTok, Reddit, Threads, YouTube), khép kín vòng nghiệp vụ **Thu thập → Lọc & Gán nhãn → Sàng lọc đồ thị 2D/3D → AI phân tích kèm bằng chứng gốc → Native CRM quản lý vấn đề, hành động và kết quả**.
-- Thiết lập kỷ luật kỹ thuật cao với **974/974 .NET/SQL Release tests đạt (0 skip)**, **42/42 Node UI tests**, **62 Python evaluation tests**, **7 bài test ECS rollout/rollback**, **0 lỗ hổng NuGet/npm** và bộ mã hạ tầng **AWS CloudFormation** sạch lỗi (**0 lỗi `cfn-lint`** cho `ap-southeast-1`).
+- Thiết lập kỷ luật kỹ thuật cao với **1.033/1.033 .NET/SQL Integration tests đạt (0 skip)** (tăng từ 974/974 ở Audit 27/11), **UI Surfaces / Motion / Astryx QC đạt**, **62 Python evaluation + 15 Bridge tests**, **11/11 bài test ECS rollout/rollback**, **0 lỗ hổng NuGet/npm** và bộ mã hạ tầng **AWS CloudFormation** sạch lỗi (**0 lỗi `cfn-lint`** cho `ap-southeast-1`).
 
 *Giá trị dài hạn*
 

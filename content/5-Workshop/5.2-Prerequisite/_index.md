@@ -40,16 +40,64 @@ cfn-lint --version
 
 ---
 
-### 3. Minimum IAM Permissions for Deployment
+### 3. Separation of IAM Duties & Least Privilege (Security Pillar)
 
-The IAM User or Role used for provisioning (`aws sts get-caller-identity`) requires permissions across the core AWS services orchestrated by `cloudformation-commercial.yaml`:
+This workshop enforces strict separation between **stack deployment permissions (Deployer)** and **runtime container permissions (`EcsTaskRole`)**:
+
+#### 3.1. Runtime `EcsTaskRole` — Least-Privilege Policy Enforced on Running Containers
+Inside `infra/aws/cloudformation-commercial.yaml`, the **Web**, **Worker**, and **Crawl Gateway** containers receive strictly ARN-scoped permissions tied to `ArtifactsBucket`, `BrandTrackerKmsKey`, `AlertsTopic`, and Bedrock Models/Guardrails — zero IAM, EC2, RDS, or VPC control-plane privileges and zero static AWS keys:
 
 ```json
 {
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "BrandTrackerWorkshopProvisioning",
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::brandtracker-<env>-artifactsbucket-*/*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["kms:Decrypt", "kms:GenerateDataKey"],
+      "Resource": "arn:aws:kms:ap-southeast-1:<account-id>:key/<kms-key-id>"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
+      "Resource": [
+        "arn:aws:bedrock:*::foundation-model/*",
+        "arn:aws:bedrock:*:<account-id>:inference-profile/*",
+        "arn:aws:bedrock:*:<account-id>:application-inference-profile/*"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["bedrock:ApplyGuardrail"],
+      "Resource": "arn:aws:bedrock:ap-southeast-1:<account-id>:guardrail/*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["sns:Publish"],
+      "Resource": "arn:aws:sns:ap-southeast-1:<account-id>:brandtracker-<env>-ops-alerts"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["cloudwatch:PutMetricData", "ses:SendEmail", "ssmmessages:CreateControlChannel", "ssmmessages:CreateDataChannel", "ssmmessages:OpenControlChannel", "ssmmessages:OpenDataChannel"],
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+#### 3.2. Deployer Provisioning Policy (Used Only During CloudFormation Provisioning)
+To allow the operator CLI or **GitHub Actions IAM OIDC Role** to provision VPCs, Security Groups, ECS, RDS, WAFv2, KMS, and Secrets Manager resources, the provisioning principal requires the CloudFormation permissions below (scoped via `aws:RequestedRegion` conditions and never attached to runtime application tasks):
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "BrandTrackerStackProvisioning",
       "Effect": "Allow",
       "Action": [
         "acm:ListCertificates",
@@ -87,10 +135,15 @@ The IAM User or Role used for provisioning (`aws sts get-caller-identity`) requi
         "sns:*",
         "wafv2:*"
       ],
-      "Resource": "*"
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": ["ap-southeast-1", "us-east-1"]
+        }
+      }
     }
   ]
 }
 ```
 
-> **Security Hygiene:** Never use the AWS **Root** user for daily CLI operations. At runtime on AWS, the **Web**, **Worker**, and **Crawl Gateway** containers assume a scoped `EcsTaskRole` granting access strictly to `ArtifactsBucket`, `BrandTrackerKmsKey`, `AlertsTopic`, and Amazon Bedrock Inference/Guardrails — no static AWS keys are ever baked into images or configuration files.
+> **Security Hygiene:** Never use the AWS **Root** user for daily operations or grant provisioning policies to application containers. Access to read **Secrets Manager** values is isolated to **`EcsExecutionRole`** (scoped to `/brandtracker/<env>/*`) so secrets are injected only at task startup.

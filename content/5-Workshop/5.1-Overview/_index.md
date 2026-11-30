@@ -11,7 +11,7 @@ pre: " <b> 5.1. </b> "
 **BrandTracker** is an Evidence-Grounded Social Listening and Brand Issue Resolution CRM platform developed by team **StartUp** (FCAJ Season 4). It helps Vietnamese B2C enterprises and personal brands:
 - **Collect public conversations** across 5 social platforms (**YouTube, Reddit, TikTok, Facebook, Threads**) using native browser/API adapters backed by resilient fallback gateways (**Agent Reach v1.6.1** & **Public Crawl**).
 - **Filter social noise & score local sentiment at zero paid LLM cost (0 tokens)** via a **5-Layer Pre-AI Filter Cascade** and a quantized **ONNX INT8 sidecar** (`Vietnamese-Sentiment-visobert` + `twitter-roberta`), splitting mixed praise/complaint clauses and deduplicating near-identical comments.
-- **Extract issues, verbatim quotes & counterevidence** powered by **Amazon Bedrock Converse API**, **Bedrock Guardrails**, and **Amazon Titan Embeddings V2**, ensuring every finding maps to verifiable `EvidenceSpan` offsets and a 3-horizon remediation playbook.
+- **Extract issues, verbatim quotes & counterevidence** powered by **Amazon Bedrock Converse API (`Claude Sonnet 4.6`)**, **Bedrock Guardrails**, and **Cohere Embed Multilingual v3** (`cohere.embed-multilingual-v3` in `ap-southeast-1`), ensuring every finding maps to verifiable `EvidenceSpan` offsets and a 3-horizon remediation playbook.
 - **Drive execution via Native CRM** (`Brand → Case → Action → Evidence → Resolution` in Table and 4-Stage Kanban views) alongside a **Metronic v9.5.0 Admin Portal** featuring a **15-Service AWS Control Hub (`/admin/cloud`)**.
 
 ---
@@ -39,4 +39,4 @@ By completing this workshop, you will build and operate a production-grade **Ful
 | **Identity & Audit** | AWS IAM, KMS CMK, Secrets Manager, AWS CloudTrail | Least-privilege Task/Execution roles, CMK encryption at rest, secret rotation/injection, 365-day CloudTrail logging |
 | **Compute & Discovery** | Amazon ECR, Amazon ECS Fargate, AWS Cloud Map | 4 ECR repositories, 4 ECS services (Web, Worker+Sentiment, Crawl Primary/Backup), private `brandtracker.internal` DNS |
 | **Database & Storage** | Amazon RDS SQL Server, Amazon S3, S3 VPC Endpoint, Amazon EFS | RDS (`sqlserver-ex` staging / `sqlserver-se` Multi-AZ prod), Private S3 artifacts, shared EFS keyring |
-| **AI & Messaging** | Amazon Bedrock, Amazon SES v2, Amazon SNS, CloudWatch, AWS Budgets | Bedrock Converse + Titan Embeddings V2, transactional email, SNS operational alerts, Logs/Alarms & 80%/100% cost budgets |
+| **AI & Messaging** | Amazon Bedrock, Amazon SES v2, Amazon SNS, CloudWatch, AWS Budgets | Bedrock Converse (`Claude Sonnet 4.6`) + `Cohere Embed v3`, transactional email, SNS operational alerts, Logs/Alarms & 80%/100% cost budgets |
