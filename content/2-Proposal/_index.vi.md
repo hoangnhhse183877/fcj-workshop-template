@@ -9,7 +9,7 @@ pre: " <b> 2. </b> "
 # BrandTracker
 ## Nền tảng Theo dõi, Phân tích Bằng chứng Mạng xã hội và Quản lý Cải thiện Thương hiệu trên AWS
 
-> **Nguồn và phạm vi đóng góp:** Đây là bản đề xuất chung của nhóm StartUp (FCAJ - FPT - Season 4) cho dự án BrandTracker, được đưa vào báo cáo cá nhân từ [Proposal của nhóm](https://huyplay.github.io/fcaj-workshop/vi/2-proposal/) và [mã nguồn tài liệu](https://github.com/huyplay/fcaj-workshop/tree/main/content/2-Proposal). Kiến trúc, lộ trình, ngân sách và kết quả kỹ thuật dưới đây thuộc phạm vi dự án chung. Vai trò của em là AI; công việc cá nhân được trình bày trong [Worklog](../1-worklog/). Lộ trình nhóm kéo dài đến ngày kết thúc thực tập chính thức (14/12/2026), còn hạn nộp báo cáo cá nhân là 30/11/2026. Các mốc tương lai không phải xác nhận công việc cá nhân đã hoàn thành. Số liệu chi phí là dự toán trong đề xuất nhóm, không phải hóa đơn AWS thực tế; kết quả kiểm thử và triển khai là kết quả do nhóm báo cáo.
+> **Nguồn và phạm vi đóng góp:** Đây là bản đề xuất chung của nhóm StartUp (FCAJ - FPT - Season 4) cho dự án BrandTracker, được đưa vào báo cáo cá nhân từ [Proposal của nhóm](https://huyplay.github.io/fcaj-workshop/vi/2-proposal/) và [mã nguồn tài liệu](https://github.com/huyplay/fcaj-workshop/tree/main/content/2-Proposal). Kiến trúc, lộ trình, ngân sách và kết quả kỹ thuật dưới đây thuộc phạm vi dự án chung. Vai trò của em là AI; công việc cá nhân được trình bày trong [Worklog](../1-worklog/). Lộ trình nhóm kéo dài đến ngày kết thúc thực tập chính thức (14/12/2026). Báo cáo cá nhân này chỉ ghi nhận công việc đến hạn nộp ngày 30/11/2026; các công việc từ 01/12 đến 14/12 nằm ngoài phạm vi báo cáo hiện tại và sẽ được bổ sung nếu có yêu cầu cập nhật sau. Các mốc tương lai không phải xác nhận công việc cá nhân đã hoàn thành. Số liệu chi phí là dự toán trong đề xuất nhóm, không phải hóa đơn AWS thực tế; kết quả kiểm thử và triển khai là kết quả do nhóm báo cáo.
 
 ### 1. Tóm tắt điều hành
 
@@ -109,10 +109,10 @@ Dự án được triển khai bài bản qua 4 giai đoạn xuyên suốt kỳ 
 - **Tháng 2 (Tuần 5–8 · 12/10 – 08/11/2026):**
   - Hoàn thiện Topic Follow, bộ Evaluation tiếng Việt, tham dự Meetup FCAJ Bitexco (24/10).
   - Tái cấu trúc **BrandTracker**, bàn giao CRM Native, Brand Identity, Workspace Isolation (C01/C02), Evidence Data Lab 2D/3D và Source Governor (792 .NET/SQL tests pass).
-- **Tháng 3 (Tuần 9–12 · 09/11 – 14/12/2026):**
+- **Tháng 3 (Tuần 9–12 · 09/11 – 30/11/2026, mốc chốt báo cáo hiện tại):**
   - Hoàn thành Admin Twenty UI (React 19), Crawl Recovery, tham dự Workshop Strands Agents & Bedrock AgentCore (14/11).
-  - Tích hợp Agent Reach/Public Crawl, khép kín luồng Reviewed Feedback → CRM (961 tests), hoàn thiện sơ đồ AWS 2 AZ + dự toán Bedrock/S3, sửa dứt điểm lỗi P0/P1 CloudFormation (`cfn-lint` 0 lỗi), tách `ECS Web`/`ECS Worker` + sidecar ONNX INT8 (`:5192`), triển khai staging thực tế `brandtracker-staging` (`4/4` ECS services, ACM `ISSUED`), đạt **974/974 tests** (27/11) và hoàn tất Workshop/báo cáo cuối kỳ OJT.
-- **Sau triển khai (Giai đoạn mở rộng):**
+  - Tích hợp Agent Reach/Public Crawl, khép kín luồng Reviewed Feedback → CRM (961 tests), hoàn thiện sơ đồ AWS 2 AZ + dự toán Bedrock/S3, sửa dứt điểm lỗi P0/P1 CloudFormation (`cfn-lint` 0 lỗi), tách `ECS Web`/`ECS Worker` + sidecar ONNX INT8 (`:5192`), triển khai staging thực tế `brandtracker-staging` (`4/4` ECS services, ACM `ISSUED`), đạt **974/974 tests** (27/11) và chuẩn bị Workshop/báo cáo cuối kỳ OJT (chưa nộp báo cáo).
+- **Sau kỳ thực tập (Giai đoạn mở rộng dự kiến):**
   - Nghiệm thu vận hành tải thực tế AWS staging (`STG-01`), diễn tập phục hồi thảm họa (`DR-01`), đánh giá mù chất lượng AI trên bộ nhãn chuẩn tiếng Việt (`AI-01`), mở rộng sang **RDS PostgreSQL Multi-AZ** để tối ưu ~70% chi phí hạ tầng và tích hợp **Amazon Bedrock AgentCore** cho tác vụ điều tra thương hiệu tự động.
 
 ### 6. Ước tính ngân sách

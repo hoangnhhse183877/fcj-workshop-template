@@ -9,7 +9,7 @@ pre: " <b> 2. </b> "
 # BrandTracker
 ## Evidence-Grounded Social Listening, AI Problem Discovery & Brand Improvement Platform on AWS
 
-> **Source and scope:** This is the shared BrandTracker proposal of team StartUp (FCAJ - FPT - Season 4), included in this individual report from the [team proposal](https://huyplay.github.io/fcaj-workshop/vi/2-proposal/) and its [source documentation](https://github.com/huyplay/fcaj-workshop/tree/main/content/2-Proposal). The architecture, roadmap, budgets and engineering results below describe the team project. My assigned role is AI; individual activities are documented in the [Worklog](../1-worklog/). The team roadmap extends to the official internship end date (December 14, 2026), whereas this individual report is due November 30, 2026. Future milestones are not claims of completed individual work. Cost figures are estimates from the team proposal, not actual AWS bills; reported test and deployment results are team-reported.
+> **Source and scope:** This is the shared BrandTracker proposal of team StartUp (FCAJ - FPT - Season 4), included in this individual report from the [team proposal](https://huyplay.github.io/fcaj-workshop/vi/2-proposal/) and its [source documentation](https://github.com/huyplay/fcaj-workshop/tree/main/content/2-Proposal). The architecture, roadmap, budgets and engineering results below describe the team project. My assigned role is AI; individual activities are documented in the [Worklog](../1-worklog/). The team roadmap extends to the official internship end date (December 14, 2026). This individual report covers activities through its submission deadline of November 30, 2026; activities from December 1–14 are outside the current reporting period and will be added only if a later update is required. Future milestones are not claims of completed individual work. Cost figures are estimates from the team proposal, not actual AWS bills; reported test and deployment results are team-reported.
 
 ### 1. Executive Summary
 
@@ -109,10 +109,10 @@ The project follows 4 structured engineering phases across the 12-week OJT semes
 - **Month 2 (Weeks 5–8 · 10/12 – 11/08/2026):**
   - Topic Follow, Vietnamese evaluation suite, FCAJ Bitexco Meetup (10/24).
   - **BrandTracker** rebrand, Native CRM, Brand Identity, Workspace Isolation (C01/C02), 2D/3D Evidence Data Lab, and Source Governor (792 passing .NET/SQL tests).
-- **Month 3 (Weeks 9–12 · 11/09 – 12/14/2026):**
+- **Month 3 (Weeks 9–12 · 11/09 – 11/30/2026, current report cutoff):**
   - React 19 + Twenty UI Admin Dashboard, Fenced Crawl Recovery, Strands Agents & Bedrock AgentCore Workshop (11/14).
-  - Agent Reach/Public Crawl integration, Reviewed Feedback → CRM Intake (961 tests), 2-AZ AWS architecture diagrams + Bedrock/S3 modeling, CloudFormation (`cfn-lint` 0 errors), separated `ECS Web`/`ECS Worker` + ONNX INT8 sidecar (`:5192`), live `brandtracker-staging` rollout (`4/4` ECS services, ACM `ISSUED`), Release Audit (**974/974 tests**, 11/27), and final Workshop/OJT report delivery.
-- **Post-Internship (Expansion Phase):**
+  - Agent Reach/Public Crawl integration, Reviewed Feedback → CRM Intake (961 tests), 2-AZ AWS architecture diagrams + Bedrock/S3 modeling, CloudFormation (`cfn-lint` 0 errors), separated `ECS Web`/`ECS Worker` + ONNX INT8 sidecar (`:5192`), live `brandtracker-staging` rollout (`4/4` ECS services, ACM `ISSUED`), Release Audit (**974/974 tests**, 11/27), and preparation of the final Workshop/OJT report (submission pending).
+- **Post-Internship (Planned Expansion Phase):**
   - AWS staging load-test acceptance (`STG-01`), disaster recovery drill (`DR-01`), blind Vietnamese brand AI benchmark (`AI-01`), migration to **RDS PostgreSQL Multi-AZ** (~70% infrastructure savings), and expanding into **Amazon Bedrock AgentCore** for autonomous brand investigations.
 
 ### 6. Budget Estimation
