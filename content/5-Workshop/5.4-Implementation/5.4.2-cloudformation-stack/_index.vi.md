@@ -84,3 +84,7 @@ aws cloudformation describe-stacks `
 ```
 
 Trên môi trường triển khai thực tế `brandtracker-staging`, CloudFormation trả về đủ 4 đầu ra: `AlbDnsName`, `ArtifactsBucketName`, `AlertsTopicArn` và `ClusterName` (`brandtracker-staging`).
+
+![AWS CloudFormation stack brandtracker-staging đạt trạng thái UPDATE_COMPLETE](/images/5-Workshop/deploy/05-cloudformation-stack-complete.png)
+
+![Màn hình VPC Subnets xác nhận khởi tạo subnet cho VPC của BrandTracker](/images/5-Workshop/deploy/06-vpc-subnets-2az.png)

@@ -38,7 +38,9 @@ aws elbv2 describe-target-health --target-group-arn $TG_ARN --region $env:AWS_RE
 - All 4 ECS Fargate Services (`web`, `worker`, `crawl-primary`, `crawl-backup`): **`Desired = 1 / Running = 1` (`ACTIVE`)**
 - RDS SQL Server Express (`db.t3.small`): **`available`**
 - ALB Target Group (`port 8080`): **`healthy`**
-- HTTPS probe using the issued `brandtracker.zill.vn` ACM certificate: `/health/ready` returned `{"status":"ready"}`, and `/` returned **`HTTP 200` (`11,991 bytes`)**.
+- HTTPS probe using the issued `brandtracker.zill.vn` ACM certificate: `/health/ready` returned `{"status":"ready"}` (`200 OK`), and `/` returned **`HTTP 200`**.
+
+![EC2 Load Balancers console confirming BrandTracker Application Load Balancer is Active](/images/5-Workshop/deploy/11-alb-load-balancer-active.png)
 
 ---
 
@@ -49,6 +51,8 @@ aws elbv2 describe-target-health --target-group-arn $TG_ARN --region $env:AWS_RE
    ```powershell
    aws logs tail "/ecs/brandtracker-staging" --since 30m --region ap-southeast-1
    ```
+
+   ![Amazon CloudWatch Log streams under /ecs/brandtracker-staging showing live web, worker, and sentiment logs](/images/5-Workshop/deploy/12-cloudwatch-ecs-log-streams.jpg)
 2. **CloudWatch Alarms & Amazon SNS (`AlertsTopic`):**
    - `brandtracker-<env>-alb-5xx`: triggers when `HTTPCode_Target_5XX_Count >= 10` across 3 consecutive 60-second periods.
    - `brandtracker-<env>-unhealthy-targets`: triggers when `UnHealthyHostCount >= 1` across 2 consecutive 60-second periods.
@@ -78,8 +82,8 @@ aws elbv2 describe-target-health --target-group-arn $TG_ARN --region $env:AWS_RE
 
 | Test / Validation Suite | Observed Result | Verified Coverage |
 | --- | --- | --- |
-| **`.NET 10 + SQL Server Integration`** | **974/974 passed (0 skipped, 0 failed)** | EF Migrations, Workspace C01/C02, Quota, Crawl/Recovery, CRM Intake, AWS Container Credentials |
-| **`Node / Playwright UI & Astryx QC`** | **42/42 passed** (132 route/theme/viewport combos) | Metronic v8.2.0 Web Product & Metronic v9.5.0 Admin Portal (390px–1920px, Light/Dark) |
+| **`.NET 10 + SQL Server Integration`** | **1,033/1,033 passed (0 skipped, 0 failed)** | EF Migrations, Workspace C01/C02, Quota, Crawl/Recovery, CRM Intake, SES/Billing, AWS Container Credentials (`Run #46326676302`, 11/30) |
+| **`Node / Playwright UI & Astryx QC`** | **UI Surfaces, Motion & Monitor (`62 states`) passed** | Metronic v8.2.0 Web Product & Metronic v9.5.0 Admin Portal (390px–1920px, Light/Dark, synthetic API fixtures) |
 | **`Python Evaluation & Bridge`** | **62 Eval + 15 Bridge + 7 Quality passed** | Vietnamese evidence scoring, split-leakage checks, Agent Reach gateway contract |
-| **`ECS Rollout / Rollback Tests`** | **7/7 passed** (`test_ecs_rollout.py`) | SHA-256 digest pinning, `--migrate` exit-0 gate, lost ACK handling, auto-rollback |
+| **`ECS Rollout / Rollback Tests`** | **11/11 passed** (`test_ecs_rollout.py`) | SHA-256 digest pinning, `--migrate` exit-0 gate, empty `tags` omission, lost ACK handling, auto-rollback |
 | **`cfn-lint` & Dependency Audits** | **0 `cfn-lint` errors** · **0 NuGet/npm advisories** | Static validation of `cloudformation-commercial.yaml` (`ap-southeast-1`) and supply chain |

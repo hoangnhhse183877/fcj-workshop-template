@@ -1,6 +1,7 @@
 ---
 title: "Workshop"
 date: 2026-11-29
+lastmod: 2026-11-30
 weight: 5
 chapter: false
 pre: " <b> 5. </b> "
@@ -12,6 +13,9 @@ pre: " <b> 5. </b> "
 
 
 Workshop kỹ thuật này hướng dẫn chi tiết toàn bộ quy trình thiết kế, đóng gói container, triển khai hạ tầng dưới dạng mã (IaC) bằng **AWS CloudFormation**, vận hành **Amazon ECS Fargate** (Web, Worker + Sidecar ONNX INT8, Crawl Primary/Backup), kết nối **Amazon RDS for SQL Server**, **Amazon S3**, **Amazon EFS**, **Amazon Bedrock**, giám sát bằng **CloudWatch / SNS / AWS Budgets / CloudTrail** và tự động hóa phát hành không gián đoạn qua **GitHub Actions OIDC** cho dự án **BrandTracker** tại region Singapore (`ap-southeast-1`).
+
+
+> **Cập nhật ngày 30/11/2026:** Các bước triển khai, ảnh minh chứng và kết quả kiểm thử được đồng bộ theo [nguồn mới nhất của nhóm](https://github.com/huyplay/fcaj-workshop/tree/ae658912b05210988f71a717e6b703a3658d42db/content/5-Workshop). Mục 5.4.1 ghi nhận cấu hình model triển khai tại Singapore đã điều chỉnh (embedding Cohere và các lựa chọn suy luận Bedrock mới); các mục khác vẫn giữ mô tả kiến trúc và minh chứng kiểm tra Titan trước đó theo tài liệu nhóm. Không xem các nội dung này là xác nhận độc lập về khả năng sử dụng Titan V2 tại Singapore hiện nay. Tham khảo mục 5.4.1 để biết hướng dẫn triển khai mới nhất. Số liệu kiểm thử của Proposal ngày 27/11 và Workshop ngày 30/11 thuộc hai thời điểm báo cáo khác nhau.
 
 ### Nội dung Workshop (7 phần theo chuẩn FCAJ)
 

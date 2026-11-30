@@ -105,11 +105,15 @@ aws cloudformation describe-stacks --stack-name $STACK_NAME --region $env:AWS_RE
   --query "Stacks[0].Outputs[?OutputKey=='AlbDnsName'] | [0].OutputValue" --output text
 ```
 
+![Amazon ECS Cluster brandtracker-staging với 4 services đang Active và Running](/images/5-Workshop/deploy/07-ecs-cluster-4-services.jpg)
+
+![Amazon RDS SQL Server instance brandtracker-staging-sqldatabase đạt trạng thái Available](/images/5-Workshop/deploy/08-rds-sqlserver-available.png)
+
 ---
 
 ### Bước 3: Đọc mật khẩu Admin lần đầu & Xóa file tạm trên EFS
 
-Khi container `worker` đạt trạng thái `RUNNING`, dùng **ECS Exec** để đọc file mật khẩu tạm và xóa ngay khỏi EFS sau khi đọc:
+Khi container `worker` đạt trạng thái `RUNNING` (`EcsTaskRole` đã được cấp quyền `ssmmessages:*`), dùng **ECS Exec** tách thành hai lệnh riêng biệt (vì `ecs execute-command` không thực thi qua shell nên không nối chuỗi `&&`) để đọc file mật khẩu tạm và xóa ngay khỏi EFS:
 
 ```powershell
 $env:AWS_REGION = "ap-southeast-1"
@@ -117,12 +121,17 @@ $ENV_NAME = "staging"
 $CLUSTER  = "brandtracker-$ENV_NAME"
 $WORKER_SVC = "brandtracker-$ENV_NAME-worker"
 
-aws ecs update-service --cluster $CLUSTER --service $WORKER_SVC --enable-execute-command --region $env:AWS_REGION | Out-Null
+aws ecs update-service --cluster $CLUSTER --service $WORKER_SVC --enable-execute-command --force-new-deployment --region $env:AWS_REGION | Out-Null
 aws ecs wait services-stable --cluster $CLUSTER --services $WORKER_SVC --region $env:AWS_REGION
 $WORKER_TASK = (aws ecs list-tasks --cluster $CLUSTER --service-name $WORKER_SVC --query "taskArns[0]" --output text --region $env:AWS_REGION).Trim()
 
+# 1. Đọc mật khẩu Admin
 aws ecs execute-command --cluster $CLUSTER --task $WORKER_TASK --container worker --interactive `
-  --command "cat /app/state/dataprotection/admin-bootstrap.txt && rm -f /app/state/dataprotection/admin-bootstrap.txt" --region $env:AWS_REGION
+  --command "cat /app/state/dataprotection/admin-bootstrap.txt" --region $env:AWS_REGION
+
+# 2. Sau khi lưu mật khẩu, xóa ngay file bootstrap khỏi EFS
+aws ecs execute-command --cluster $CLUSTER --task $WORKER_TASK --container worker --interactive `
+  --command "rm -f /app/state/dataprotection/admin-bootstrap.txt" --region $env:AWS_REGION
 ```
 
 > Sau khi đăng nhập lần đầu bằng `admin@brandtracker.local`, truy cập ngay **`/account`** để đổi mật khẩu quản trị viên.

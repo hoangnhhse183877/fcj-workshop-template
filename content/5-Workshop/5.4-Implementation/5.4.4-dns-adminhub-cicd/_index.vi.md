@@ -13,7 +13,7 @@ Mở **Cloudflare Dashboard → domain `zill.vn` → DNS → Records → Add rec
 - **Name:** `brandtracker` *(tạo tên miền `brandtracker.zill.vn`)*
 - **Target:** Dán `AlbDnsName` từ Output của CloudFormation (dạng `brandt-LoadB-...ap-southeast-1.elb.amazonaws.com`).
 - **Tùy chọn Proxy status:**
-  - **`DNS only` (Mây xám ⬜):** Kết nối HTTPS đi thẳng vào AWS ALB + AWS WAF (đơn giản nhất).
+  - **`DNS only` (Mây xám ⬜):** Kết nối HTTPS đi thẳng vào AWS ALB + AWS WAF *(như cấu hình CNAME `brandtracker` đã minh họa ở Mục 5.4.1, đây cũng là chế độ đơn giản và đang hoạt động thực tế cho `https://brandtracker.zill.vn`)*.
   - **`Proxied` (Mây cam ☁️):** Nếu bật Proxy Cloudflare trước ALB, bắt buộc cấu hình thêm:
     1. **SSL/TLS → Overview:** Chọn **`Full (strict)`** để tránh lỗi vòng lặp chuyển hướng (`ERR_TOO_MANY_REDIRECTS`).
     2. **Caching → Cache Rules:** Tạo rule `URI Path starts with /api` **OR** `URI Path starts with /admin` → **`Bypass cache`**.
@@ -48,3 +48,7 @@ Workflow `.github/workflows/aws-deploy.yml` chạy theo chuỗi:
    - Tạo IAM Role giới hạn trust policy vào repository `AwsStartup/brand-tracker`, cấp quyền push 4 kho ECR `brandtracker-*`, điều khiển ECS cluster `brandtracker-*` và `iam:PassRole` cho `EcsExecutionRole` / `EcsTaskRole`.
 2. **Gắn Secret trên GitHub:** Trong **Settings → Environments (`staging` và `prod`)**, thêm secret **`AWS_DEPLOY_ROLE_ARN`**.
 3. Từ nay mỗi lần merge vào `main` (hoặc kích hoạt `workflow_dispatch`), hệ thống tự kiểm thử toàn bộ, chạy `--migrate` an toàn và roll out bản mới mà không làm mất phiên đăng nhập nhờ EFS keyring.
+
+![AWS IAM OpenID Connect Provider cho token.actions.githubusercontent.com](/images/5-Workshop/deploy/10-iam-oidc-github-provider.jpg)
+
+![Chuỗi GitHub Actions Build, verify and deploy to ECS chạy thành công trên nhánh main](/images/5-Workshop/deploy/09-github-actions-ecs-deploy.png)

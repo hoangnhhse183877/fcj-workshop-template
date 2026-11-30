@@ -104,11 +104,15 @@ aws cloudformation describe-stacks --stack-name $STACK_NAME --region $env:AWS_RE
   --query "Stacks[0].Outputs[?OutputKey=='AlbDnsName'] | [0].OutputValue" --output text
 ```
 
+![Amazon ECS Cluster brandtracker-staging showing all 4 Active services](/images/5-Workshop/deploy/07-ecs-cluster-4-services.jpg)
+
+![Amazon RDS SQL Server database brandtracker-staging-sqldatabase in Available state](/images/5-Workshop/deploy/08-rds-sqlserver-available.png)
+
 ---
 
 ### Step 3: Retrieve & Purge the Initial Admin Password on EFS
 
-Once the `worker` task reaches `RUNNING`, read the bootstrap credential via **ECS Exec** and remove the temporary file immediately:
+Once the `worker` task reaches `RUNNING` (`EcsTaskRole` includes `ssmmessages:*`), run two separate **ECS Exec** commands (because `ecs execute-command` does not spawn a shell to evaluate `&&`) to read and immediately purge the bootstrap file on EFS:
 
 ```powershell
 $env:AWS_REGION = "ap-southeast-1"
@@ -116,12 +120,17 @@ $ENV_NAME = "staging"
 $CLUSTER  = "brandtracker-$ENV_NAME"
 $WORKER_SVC = "brandtracker-$ENV_NAME-worker"
 
-aws ecs update-service --cluster $CLUSTER --service $WORKER_SVC --enable-execute-command --region $env:AWS_REGION | Out-Null
+aws ecs update-service --cluster $CLUSTER --service $WORKER_SVC --enable-execute-command --force-new-deployment --region $env:AWS_REGION | Out-Null
 aws ecs wait services-stable --cluster $CLUSTER --services $WORKER_SVC --region $env:AWS_REGION
 $WORKER_TASK = (aws ecs list-tasks --cluster $CLUSTER --service-name $WORKER_SVC --query "taskArns[0]" --output text --region $env:AWS_REGION).Trim()
 
+# 1. Read the initial Admin credential
 aws ecs execute-command --cluster $CLUSTER --task $WORKER_TASK --container worker --interactive `
-  --command "cat /app/state/dataprotection/admin-bootstrap.txt && rm -f /app/state/dataprotection/admin-bootstrap.txt" --region $env:AWS_REGION
+  --command "cat /app/state/dataprotection/admin-bootstrap.txt" --region $env:AWS_REGION
+
+# 2. Remove the temporary bootstrap file from EFS once copied
+aws ecs execute-command --cluster $CLUSTER --task $WORKER_TASK --container worker --interactive `
+  --command "rm -f /app/state/dataprotection/admin-bootstrap.txt" --region $env:AWS_REGION
 ```
 
 > After signing in as `admin@brandtracker.local`, visit **`/account`** immediately to rotate the administrator password.

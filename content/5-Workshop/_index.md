@@ -1,6 +1,7 @@
 ---
 title: "Workshop"
 date: 2026-11-29
+lastmod: 2026-11-30
 weight: 5
 chapter: false
 pre: " <b> 5. </b> "
@@ -12,6 +13,9 @@ pre: " <b> 5. </b> "
 
 
 This technical workshop documents the complete end-to-end engineering workflow to containerize, provision via **AWS CloudFormation**, deploy on **Amazon ECS Fargate** (Web, Worker + ONNX INT8 Sentiment Sidecar, and Crawl Primary/Backup), integrate **Amazon RDS for SQL Server**, **Amazon S3**, **Amazon EFS**, and **Amazon Bedrock**, monitor via **CloudWatch / SNS / AWS Budgets / CloudTrail**, and automate zero-downtime releases through **GitHub Actions OIDC** for **BrandTracker** in AWS Singapore (`ap-southeast-1`).
+
+
+> **Update on November 30, 2026:** The implementation steps, deployment screenshots and validation results have been synchronized with the [latest team source](https://github.com/huyplay/fcaj-workshop/tree/ae658912b05210988f71a717e6b703a3658d42db/content/5-Workshop). Section 5.4.1 records the revised Singapore deployment model configuration (Cohere embeddings and updated Bedrock inference options); other sections retain the earlier Titan-based architecture and probe evidence from the team source. These should not be read as independent confirmation that Titan V2 is currently available in Singapore. See section 5.4.1 for the latest deployment guidance. The November 27 proposal and November 30 workshop test counts describe different reporting snapshots.
 
 ### Workshop Contents (7 FCAJ Sections)
 

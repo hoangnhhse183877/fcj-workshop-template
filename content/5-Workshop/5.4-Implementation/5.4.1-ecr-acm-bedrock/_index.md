@@ -49,14 +49,20 @@ aws acm wait certificate-validated --certificate-arn $CERT_ARN --region $env:AWS
 Write-Host "ACM Certificate brandtracker.zill.vn is ISSUED!" -ForegroundColor Green
 ```
 
+![ACM SSL Certificate for brandtracker.zill.vn in Issued state](/images/5-Workshop/deploy/01-acm-certificate-issued.png)
+
+![Cloudflare DNS CNAME record in DNS only mode for brandtracker.zill.vn](/images/5-Workshop/deploy/02-cloudflare-dns-cname.png)
+
+*(The Cloudflare screenshot above also shows the `brandtracker` `CNAME` record in **`DNS only`** mode targeting the ALB once Step 5.4.2 finishes).*
+
 ---
 
 ### Step 2: Enable Amazon Bedrock & Amazon SES (`ap-southeast-1`)
 
-- **Amazon Bedrock → Model access (`ap-southeast-1`):** Enable the models configured in `cloudformation-commercial.yaml`:
-  - Extraction & synthesis: `apac.anthropic.claude-3-5-sonnet-20241022-v2:0` (or Claude Sonnet 4 / Haiku)
-  - Embedding: `amazon.titan-embed-text-v2:0`
-- **Amazon SES (`ap-southeast-1`, optional):** Verify `zill.vn` with 3 `DNS only` DKIM CNAMEs on Cloudflare and request Production Access for outbound transactional email.
+- **Amazon Bedrock & Service Quotas (`ap-southeast-1`):** Verify model access and check **AWS Service Quotas → Amazon Bedrock (`ap-southeast-1`)** for models active in Singapore inside `cloudformation-commercial.yaml`:
+  - Extraction & synthesis: `global.anthropic.claude-sonnet-4-6`, `global.anthropic.claude-haiku-4-5-20251001-v1:0`, or `apac.amazon.nova-pro-v1:0`
+  - Vector Embeddings: `cohere.embed-multilingual-v3` or `global.cohere.embed-v4:0` *(note: `amazon.titan-embed-text-v2:0` is unavailable in `ap-southeast-1`, and new AWS accounts with Bedrock quota `0` must request a Tokens/Requests per minute increase in Service Quotas)*
+- **Amazon SES (`ap-southeast-1`, optional):** Verify `zill.vn` with 3 `DNS only` DKIM CNAMEs on Cloudflare and request Production Access to exit SES Sandbox for outbound transactional email.
 
 ---
 
@@ -103,3 +109,7 @@ foreach ($comp in @("web", "worker", "sentiment", "crawl-gateway")) {
   Write-Host "OK: brandtracker-${comp}:$TAG" -ForegroundColor Green
 }
 ```
+
+![Four private Amazon ECR repositories provisioned in ap-southeast-1](/images/5-Workshop/deploy/03-ecr-repositories.png)
+
+![Image tags and SHA-256 digests pushed into brandtracker-web](/images/5-Workshop/deploy/04-ecr-web-image-digests.png)

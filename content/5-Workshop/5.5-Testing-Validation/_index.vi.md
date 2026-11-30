@@ -38,7 +38,9 @@ aws elbv2 describe-target-health --target-group-arn $TG_ARN --region $env:AWS_RE
 - 4 ECS Fargate Services (`web`, `worker`, `crawl-primary`, `crawl-backup`): đều **`Desired = 1 / Running = 1` (`ACTIVE`)**
 - RDS SQL Server Express (`db.t3.small`): **`available`**
 - ALB Target Group (`port 8080`): **`healthy`**
-- Kiểm tra HTTPS endpoint qua chứng chỉ ACM `brandtracker.zill.vn`: `/health/ready` trả `{"status":"ready"}`, trang chủ `/` trả **`HTTP 200` (`11.991 bytes`)**.
+- Kiểm tra HTTPS endpoint qua chứng chỉ ACM `brandtracker.zill.vn`: `/health/ready` trả `{"status":"ready"}` (`200 OK`), trang chủ `/` trả **`HTTP 200`**.
+
+![EC2 Load Balancers xác nhận Application Load Balancer của BrandTracker đang Active](/images/5-Workshop/deploy/11-alb-load-balancer-active.png)
 
 ---
 
@@ -49,6 +51,8 @@ aws elbv2 describe-target-health --target-group-arn $TG_ARN --region $env:AWS_RE
    ```powershell
    aws logs tail "/ecs/brandtracker-staging" --since 30m --region ap-southeast-1
    ```
+
+   ![Amazon CloudWatch Log streams tại /ecs/brandtracker-staging hiển thị log từ web, worker và sentiment](/images/5-Workshop/deploy/12-cloudwatch-ecs-log-streams.jpg)
 2. **CloudWatch Alarms & Amazon SNS (`AlertsTopic`):**
    - `brandtracker-<env>-alb-5xx`: kích hoạt khi `HTTPCode_Target_5XX_Count >= 10` trong 3 chu kỳ liên tiếp (3 × 60 giây).
    - `brandtracker-<env>-unhealthy-targets`: kích hoạt khi `UnHealthyHostCount >= 1` trong 2 chu kỳ (2 × 60 giây).
@@ -78,8 +82,8 @@ aws elbv2 describe-target-health --target-group-arn $TG_ARN --region $env:AWS_RE
 
 | Bộ kiểm thử / Công cụ | Kết quả xác nhận | Phạm vi kiểm chứng |
 | --- | --- | --- |
-| **`.NET 10 + SQL Server Integration`** | **974/974 passed (0 skipped, 0 failed)** | EF Migrations, Workspace C01/C02, Quota, Crawl/Recovery, CRM Intake, AWS Container Credentials |
-| **`Node / Playwright UI & Astryx QC`** | **42/42 passed** (132 tổ hợp route/theme/viewport) | Metronic v8.2.0 Web Product & Metronic v9.5.0 Admin Portal (390px–1920px, Light/Dark) |
+| **`.NET 10 + SQL Server Integration`** | **1.033/1.033 passed (0 skipped, 0 failed)** | EF Migrations, Workspace C01/C02, Quota, Crawl/Recovery, CRM Intake, SES/Billing, AWS Container Credentials (`Run #46326676302`, 30/11) |
+| **`Node / Playwright UI & Astryx QC`** | **UI Surfaces, Motion & Monitor (`62 states`) passed** | Metronic v8.2.0 Web Product & Metronic v9.5.0 Admin Portal (390px–1920px, Light/Dark, synthetic API fixtures) |
 | **`Python Evaluation & Bridge`** | **62 Eval + 15 Bridge + 7 Quality passed** | Chấm bằng chứng tiếng Việt, split-leakage, hợp đồng Agent Reach HTTP gateway |
-| **`ECS Rollout / Rollback Tests`** | **7/7 passed** (`test_ecs_rollout.py`) | Pin SHA-256 digest, `--migrate` gate, mất ACK, auto-rollback revision cũ |
+| **`ECS Rollout / Rollback Tests`** | **11/11 passed** (`test_ecs_rollout.py`) | Pin SHA-256 digest, `--migrate` gate, bỏ mảng `tags` rỗng, mất ACK, auto-rollback revision cũ |
 | **`cfn-lint` & Security Audits** | **0 lỗi `cfn-lint`** · **0 NuGet/npm advisories** | Kiểm tra `cloudformation-commercial.yaml` (`ap-southeast-1`) và chuỗi dependency |

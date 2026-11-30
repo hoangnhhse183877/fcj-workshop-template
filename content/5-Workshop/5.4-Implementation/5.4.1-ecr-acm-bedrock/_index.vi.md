@@ -50,14 +50,20 @@ aws acm wait certificate-validated --certificate-arn $CERT_ARN --region $env:AWS
 Write-Host "Chứng chỉ SSL brandtracker.zill.vn đã ISSUED!" -ForegroundColor Green
 ```
 
+![Chứng chỉ SSL ACM brandtracker.zill.vn đạt trạng thái Issued](/images/5-Workshop/deploy/01-acm-certificate-issued.png)
+
+![Cấu hình bản ghi CNAME DNS only trên Cloudflare cho brandtracker.zill.vn](/images/5-Workshop/deploy/02-cloudflare-dns-cname.png)
+
+*(Hình trên đồng thời minh họa bản ghi `CNAME` `brandtracker` ở chế độ **`DNS only`** trên Cloudflare trỏ về ALB sau khi hoàn tất Bước 5.4.2).*
+
 ---
 
 ### Bước 2: Kích hoạt Amazon Bedrock & Amazon SES (`ap-southeast-1`)
 
-- **Amazon Bedrock → Model access (`ap-southeast-1`):** Kích hoạt các mô hình suy luận & vector dùng trong `cloudformation-commercial.yaml`:
-  - Phân tích & tổng hợp: `apac.anthropic.claude-3-5-sonnet-20241022-v2:0` (hoặc `apac.anthropic.claude-sonnet-4-20250514-v1:0` / Haiku)
-  - Embedding: `amazon.titan-embed-text-v2:0`
-- **Amazon SES (`ap-southeast-1` — tùy chọn gửi mail):** Xác thực domain `zill.vn` bằng 3 bản ghi `CNAME` DKIM ở chế độ **DNS only** trên Cloudflare và yêu cầu Production Access nếu gửi tới email người dùng ngoài.
+- **Amazon Bedrock & Service Quotas (`ap-southeast-1`):** Kiểm tra quyền model và mở **AWS Service Quotas → Amazon Bedrock (`ap-southeast-1`)** cho các model hoạt động thực tế tại region Singapore trong `cloudformation-commercial.yaml`:
+  - Phân tích & tổng hợp: `global.anthropic.claude-sonnet-4-6`, `global.anthropic.claude-haiku-4-5-20251001-v1:0` hoặc `apac.amazon.nova-pro-v1:0`
+  - Vector Embedding: `cohere.embed-multilingual-v3` hoặc `global.cohere.embed-v4:0` *(lưu ý: `amazon.titan-embed-text-v2:0` không khả dụng tại `ap-southeast-1`, và nếu tài khoản AWS mới có hạn mức Bedrock `0` cần gửi yêu cầu tăng Tokens/Requests per minute trên Service Quotas)*
+- **Amazon SES (`ap-southeast-1` — tùy chọn gửi mail):** Xác thực domain `zill.vn` bằng 3 bản ghi `CNAME` DKIM ở chế độ **DNS only** trên Cloudflare và yêu cầu Production Access để thoát Sandbox khi gửi email thông báo.
 
 ---
 
@@ -104,3 +110,7 @@ foreach ($comp in @("web", "worker", "sentiment", "crawl-gateway")) {
   Write-Host "OK: brandtracker-${comp}:$TAG" -ForegroundColor Green
 }
 ```
+
+![Danh sách 4 kho lưu trữ Amazon ECR của BrandTracker tại ap-southeast-1](/images/5-Workshop/deploy/03-ecr-repositories.png)
+
+![Image tag và SHA-256 digest đã push trong kho brandtracker-web](/images/5-Workshop/deploy/04-ecr-web-image-digests.png)

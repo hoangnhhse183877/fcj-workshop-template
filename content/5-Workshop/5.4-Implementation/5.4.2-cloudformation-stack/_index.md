@@ -82,3 +82,7 @@ aws cloudformation describe-stacks `
   --query "Stacks[0].Outputs" `
   --output table
 ```
+
+![AWS CloudFormation stack brandtracker-staging in UPDATE_COMPLETE state](/images/5-Workshop/deploy/05-cloudformation-stack-complete.png)
+
+![VPC Subnets console verifying Available subnets in the BrandTracker VPC](/images/5-Workshop/deploy/06-vpc-subnets-2az.png)

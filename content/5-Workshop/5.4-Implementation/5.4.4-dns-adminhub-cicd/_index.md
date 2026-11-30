@@ -13,7 +13,7 @@ In **Cloudflare Dashboard → `zill.vn` → DNS → Records → Add record**:
 - **Name:** `brandtracker` *(resolves to `brandtracker.zill.vn`)*
 - **Target:** Paste `AlbDnsName` from the CloudFormation stack outputs (`brandt-LoadB-...ap-southeast-1.elb.amazonaws.com`).
 - **Proxy Mode:**
-  - **`DNS only` (Grey Cloud ⬜):** Traffic flows directly over HTTPS to AWS ALB + AWS WAF (simplest setup).
+  - **`DNS only` (Grey Cloud ⬜):** Traffic flows directly over HTTPS to AWS ALB + AWS WAF *(as shown in the `brandtracker` CNAME screenshot in Section 5.4.1, currently live for `https://brandtracker.zill.vn`)*.
   - **`Proxied` (Orange Cloud ☁️):** If enabling Cloudflare CDN/DDoS Proxy, configure three mandatory rules:
     1. **SSL/TLS → Overview:** Set **`Full (strict)`** to prevent `ERR_TOO_MANY_REDIRECTS` redirect loops.
     2. **Caching → Cache Rules:** Bypass cache when `URI Path starts with /api` **OR** `URI Path starts with /admin`.
@@ -48,3 +48,7 @@ The `.github/workflows/aws-deploy.yml` pipeline enforces:
    - Create an IAM Role scoped to `AwsStartup/brand-tracker` granting push access to `brandtracker-*` ECR repos, ECS cluster control for `brandtracker-*`, and `iam:PassRole` on `EcsExecutionRole` / `EcsTaskRole`.
 2. **Add GitHub Environment Secret:** Under **Settings → Environments (`staging` and `prod`)**, store **`AWS_DEPLOY_ROLE_ARN`**.
 3. Every subsequent push to `main` (or manual `workflow_dispatch`) validates all suites, gates on `--migrate`, rolls out updated digests with zero session loss (backed by the EFS keyring), and records `ecs-release.json`.
+
+![AWS IAM OpenID Connect Provider for token.actions.githubusercontent.com](/images/5-Workshop/deploy/10-iam-oidc-github-provider.jpg)
+
+![GitHub Actions Build, verify and deploy to ECS workflow runs passing on main](/images/5-Workshop/deploy/09-github-actions-ecs-deploy.png)
