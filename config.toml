@@ -17,6 +17,8 @@ home = [ "HTML", "RSS", "JSON"]
   editURL = ""
   description = ""
   author = "hoangnhhse183877@fpt.edu.vn"
+  # Update this date when report content changes (DD-MM-YYYY).
+  reportLastUpdated = "30-11-2026"
   showVisitedLinks = true
   disableBreadcrumb = false
   disableNextPrev = false
