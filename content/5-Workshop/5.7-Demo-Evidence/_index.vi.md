@@ -10,7 +10,7 @@ pre: " <b> 5.7. </b> "
 
 - **Mã nguồn dự án (GitHub):** [https://github.com/AwsStartup/brand-tracker](https://github.com/AwsStartup/brand-tracker) *(Repository riêng tư (Private) của nhóm; sinh viên đã xác nhận truy cập bằng ảnh chụp ngày 30/11/2026. Người chấm cần được chủ sở hữu repository cấp quyền. Báo cáo công khai và bản trình diễn sản phẩm tách biệt với quyền truy cập mã nguồn riêng tư.)*
 - **Tên miền triển khai live (Cloudflare DNS-only → AWS ALB):** [https://brandtracker.zill.vn](https://brandtracker.zill.vn) *(chứng chỉ SSL ACM đạt trạng thái `ISSUED`, bản ghi `CNAME` trên Cloudflare trỏ trực tiếp tới AWS ALB ở chế độ `DNS only`, endpoint `/health/ready` phản hồi `200 OK` với `{"status":"ready"}`).*
-- **Video Demo sản phẩm:** *(Nhóm cập nhật link video quay màn hình demo luồng Thu thập → Phễu 5 tầng ONNX → Amazon Bedrock → Native CRM Kanban trước khi nộp trên FCAJ Portal).*
+- **Video Demo sản phẩm:** *(Đường dẫn video Demo sẽ được bổ sung khi nhóm hoàn tất video chính thức. Nội dung demo dự kiến: Thu thập dữ liệu đa nền tảng → Phễu 5 tầng ONNX → Amazon Bedrock → Native CRM Kanban.)*
 
 ---
 

@@ -10,7 +10,7 @@ pre: " <b> 5.7. </b> "
 
 - **Source Code Repository (GitHub):** [https://github.com/AwsStartup/brand-tracker](https://github.com/AwsStartup/brand-tracker) *(Private team repository; student access confirmed by screenshots on November 30, 2026. Evaluators require authorization from the repository owners. The public report and product demonstration remain separate from private source access.)*
 - **Live Deployed Domain (Cloudflare DNS-only → AWS ALB):** [https://brandtracker.zill.vn](https://brandtracker.zill.vn) *(ACM SSL certificate is `ISSUED`, Cloudflare `CNAME` resolves directly to the AWS ALB in `DNS only` mode, and `https://brandtracker.zill.vn/health/ready` returns `200 OK` with `{"status":"ready"}`).*
-- **Demo Walkthrough Video:** *(Slot reserved for the team's final recorded walkthrough covering Multi-Platform Collection → 5-Layer ONNX Filter → Amazon Bedrock Extraction → Native CRM Kanban prior to FCAJ Portal submission).*
+- **Demo Walkthrough Video:** *(The video link will be added when the team completes the official recording. Planned walkthrough: Multi-Platform Collection → 5-Layer ONNX Filter → Amazon Bedrock Extraction → Native CRM Kanban.)*
 
 ---
 
