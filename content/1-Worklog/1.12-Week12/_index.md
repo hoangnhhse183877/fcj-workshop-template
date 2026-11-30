@@ -11,7 +11,7 @@ pre: " <b> 1.12. </b> "
 
 **Period:** 2026-11-30
 
-**Status:** Planned.
+**Status:** In progress; final submission has not been completed.
 
 ### Week 12 Objectives
 
@@ -21,9 +21,13 @@ pre: " <b> 1.12. </b> "
 
 | Day | Task | Start Date (allocated) | Completion Date (allocated) | Reference Material |
 |---|---|---|---|---|
-| Monday | Summarize AI research and development tasks in the BrandTracker project. | 2026-11-30 | 2026-11-30 (planned) | — |
-| Monday | Review the report's content, images, references and bilingual sections. | 2026-11-30 | 2026-11-30 (planned) | — |
-| Monday | Finalize and submit the internship report as required. | 2026-11-30 | 2026-11-30 (planned) | — |
+| Monday | Synchronize the updated team Workshop, including deployment instructions, test results and 12 new evidence images. | 2026-11-30 | 2026-11-30 (completed) | [Workshop update](https://github.com/hoangnhhse183877/fcj-workshop-template/commit/00bce679becc596bc4bc8657b8dbcfb98d959ada) |
+| Monday | Review the report's bilingual content, dates, personal information, images and links; correct Hugo configuration and navigation at source level. | 2026-11-30 | 2026-11-30 (completed at source level) | [Technical corrections](https://github.com/hoangnhhse183877/fcj-workshop-template/commit/3ca4e7a96a75d51713ebc652493c22a22014635a) |
+| Monday | Finalize and submit the internship report as required. | 2026-11-30 | Pending submission (planned deadline: 2026-11-30) | — |
+
+### Link Access Review (November 30, 2026)
+
+The student confirmed that the [BrandTracker website](https://brandtracker.zill.vn/) and all three original Facebook posts ([Blog 1](https://www.facebook.com/groups/awsstudygroupfcj/posts/2350947399003552/), [Blog 2](https://www.facebook.com/groups/awsstudygroupfcj/posts/2351052395659719/), [Blog 3](https://www.facebook.com/groups/awsstudygroupfcj/posts/2347637312667894)) were accessible in their browser. Access to the health-check endpoint and project repository has not yet been confirmed by the student; the repository API returned HTTP 404 during the review. This is not a guarantee of access for every evaluator. The report's rendered Hugo website and final submission remain pending.
 
 ### Expected Outcomes
 

@@ -23,8 +23,8 @@ pre: " <b> 1.11. </b> "
 | 4 | Nghiên cứu Incremental Extraction, AI Cache và Embedding Cache để giảm xử lý dữ liệu trùng lặp. | 25/11/2026 | 25/11/2026 | `research-quality-evaluation.vi.md`; `paired-synthesis-evaluation.vi.md`; `incremental-extraction-reuse.vi.md`; `research-history-cache.vi.md` |
 | 5 | Nghiên cứu tối ưu Token, chi phí gọi mô hình AI và rà soát hạn chế hệ thống. | 26/11/2026 | 26/11/2026 | `research-quality-evaluation.vi.md`; `paired-synthesis-evaluation.vi.md`; `incremental-extraction-reuse.vi.md`; `research-history-cache.vi.md` |
 | 6 | Hoàn thiện và đăng Blog Amazon S3 trên cộng đồng AWS, tổng hợp các bài viết của nhóm. | 27/11/2026 | 27/11/2026 | [Blog 1](https://www.facebook.com/groups/awsstudygroupfcj/posts/2350947399003552/) |
-| 7 | Dự kiến rà soát tài liệu kỹ thuật và tổng hợp các công việc AI đã thực hiện. | 28/11/2026 | 28/11/2026 (dự kiến) | `research-quality-evaluation.vi.md`; `paired-synthesis-evaluation.vi.md`; `incremental-extraction-reuse.vi.md`; `research-history-cache.vi.md` |
-| CN | Dự kiến kiểm tra và hoàn thiện nội dung báo cáo thực tập. | 29/11/2026 | 29/11/2026 (dự kiến) | `research-quality-evaluation.vi.md`; `paired-synthesis-evaluation.vi.md`; `incremental-extraction-reuse.vi.md`; `research-history-cache.vi.md` |
+| 7 | Rà soát và hoàn thiện thông tin cá nhân, thông tin lớp trên Homepage song ngữ. | 28/11/2026 | 28/11/2026 (đã hoàn thành) | [Cập nhật Homepage](https://github.com/hoangnhhse183877/fcj-workshop-template/commit/64e35aa2042e2f8f2438baac5ff5d2515da0b2d3) |
+| CN | Tổng hợp tài liệu kỹ thuật BrandTracker của nhóm và hoàn thiện nội dung Proposal, Workshop song ngữ. | 29/11/2026 | 29/11/2026 (đã hoàn thành) | [Cập nhật Proposal](https://github.com/hoangnhhse183877/fcj-workshop-template/commit/2e51aa64d59976a605c89c21c7f2f730efb71ec1); [Cập nhật Workshop](https://github.com/hoangnhhse183877/fcj-workshop-template/commit/7f2ef29ab8f8eb47a4de3f8d31defbb64e92cca4) |
 
 ### Kết quả hướng đến
 
@@ -32,7 +32,7 @@ pre: " <b> 1.11. </b> "
 - Hiểu phương pháp tối ưu hiệu năng và chi phí xử lý.
 - Xác định hạn chế và hướng cải thiện hệ thống.
 - Hoàn thành bài Blog chia sẻ kiến thức AWS.
-- Dự kiến tổng hợp nội dung nghiên cứu AI phục vụ báo cáo.
+- Hoàn thiện thông tin Homepage và tổng hợp tài liệu Proposal, Workshop của nhóm phục vụ báo cáo.
 
 ### Tài liệu tham khảo
 

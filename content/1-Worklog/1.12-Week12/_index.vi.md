@@ -11,7 +11,7 @@ pre: " <b> 1.12. </b> "
 
 **Thời gian:** 30/11/2026
 
-**Trạng thái:** Dự kiến thực hiện.
+**Trạng thái:** Đang thực hiện; chưa hoàn tất việc nộp báo cáo.
 
 ### Mục tiêu tuần 12
 
@@ -21,9 +21,13 @@ pre: " <b> 1.12. </b> "
 
 | Thứ | Công việc | Ngày bắt đầu (phân bổ) | Ngày hoàn thành (phân bổ) | Nguồn tài liệu |
 |---|---|---|---|---|
-| 2 | Tổng kết các nhiệm vụ nghiên cứu và phát triển AI trong dự án BrandTracker. | 30/11/2026 | 30/11/2026 (dự kiến) | — |
-| 2 | Rà soát nội dung, hình ảnh, tài liệu tham khảo và các phần song ngữ của báo cáo. | 30/11/2026 | 30/11/2026 (dự kiến) | — |
-| 2 | Hoàn thiện và nộp báo cáo thực tập theo yêu cầu. | 30/11/2026 | 30/11/2026 (dự kiến) | — |
+| 2 | Đồng bộ Workshop mới của nhóm, gồm hướng dẫn triển khai, kết quả kiểm thử và 12 ảnh minh chứng mới. | 30/11/2026 | 30/11/2026 (đã hoàn thành) | [Cập nhật Workshop](https://github.com/hoangnhhse183877/fcj-workshop-template/commit/00bce679becc596bc4bc8657b8dbcfb98d959ada) |
+| 2 | Rà soát nội dung song ngữ, ngày tháng, thông tin cá nhân, hình ảnh và đường dẫn; sửa cấu hình Hugo và điều hướng ở mức mã nguồn. | 30/11/2026 | 30/11/2026 (đã hoàn thành ở mức mã nguồn) | [Sửa lỗi kỹ thuật](https://github.com/hoangnhhse183877/fcj-workshop-template/commit/3ca4e7a96a75d51713ebc652493c22a22014635a) |
+| 2 | Hoàn thiện và nộp báo cáo thực tập theo yêu cầu. | 30/11/2026 | Chưa nộp (hạn dự kiến: 30/11/2026) | — |
+
+### Kiểm tra truy cập đường dẫn (30/11/2026)
+
+Sinh viên xác nhận mở được [website BrandTracker](https://brandtracker.zill.vn/) và cả ba bài đăng Facebook gốc ([Blog 1](https://www.facebook.com/groups/awsstudygroupfcj/posts/2350947399003552/), [Blog 2](https://www.facebook.com/groups/awsstudygroupfcj/posts/2351052395659719/), [Blog 3](https://www.facebook.com/groups/awsstudygroupfcj/posts/2347637312667894)) trên trình duyệt. Sinh viên chưa xác nhận truy cập endpoint kiểm tra sức khỏe và repository mã nguồn dự án; GitHub API trả HTTP 404 đối với repository trong lần rà soát. Kết quả này không bảo đảm mọi người chấm đều có quyền truy cập. Việc kiểm tra giao diện Hugo thực tế và nộp báo cáo vẫn chưa hoàn tất.
 
 ### Kết quả dự kiến
 

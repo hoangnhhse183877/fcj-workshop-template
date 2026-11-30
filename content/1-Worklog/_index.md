@@ -8,11 +8,11 @@ pre: " <b> 1. </b> "
 
 # Internship Worklog
 
-Internship period: **September 14 – December 14, 2026**. This worklog covers 12 weekly entries from September 14 through the report submission deadline of **November 30, 2026**; Week 12 covers only the planned submission day. The scope focuses on independent AWS study and AI work in BrandTracker, including Vietnamese NLP, Machine Learning, Embedding, Semantic Search, Hybrid Search, RAG, LLMs and AI quality evaluation.
+Internship period: **September 14 – December 14, 2026**. This worklog covers 12 weekly entries from September 14 through the report submission deadline of **November 30, 2026**; Week 12 records report review and preparation on the submission deadline. The scope focuses on independent AWS study and AI work in BrandTracker, including Vietnamese NLP, Machine Learning, Embedding, Semantic Search, Hybrid Search, RAG, LLMs and AI quality evaluation.
 
 AI activities are drawn from BrandTracker project documentation and organized in a research sequence. Table dates are the agreed reporting allocation, not verified time records or proof of individual task completion. Internal document names listed in the weekly entries are retrospective references used to compile the report, not claims that those documents were published on the allocated task dates.
 
-Activities on November 28–30 are marked as planned as of the report preparation date (November 27, 2026).
+The November 28–30 entries were updated on November 30 using the report repository's commit history and the student's confirmation of link access. Only verified report preparation and review activities are recorded as completed; final submission remains pending.
 
 **Week 1:** [Self-study at Home and AWS and AI Fundamentals](1.1-week1/) — 2026-09-14 – 2026-09-20
 
@@ -36,4 +36,4 @@ Activities on November 28–30 are marked as planned as of the report preparatio
 
 **Week 11:** [AI Evaluation, Testing and Optimization](1.11-week11/) — 2026-11-23 – 2026-11-29
 
-**Week 12:** [Internship Review and Report Submission](1.12-week12/) — 2026-11-30 (Planned)
+**Week 12:** [Internship Review and Report Submission](1.12-week12/) — 2026-11-30 (In progress)
